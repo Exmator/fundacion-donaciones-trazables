@@ -10,6 +10,7 @@
   - [ ] Incluye: cuánto y qué se donó, nombre, cédula o NIT, tipo de donación y tipo de persona (natural/jurídica).
   - [ ] Incluye fecha y, si aplica, el hash de la transacción.
   - [ ] Se genera en PDF.
+  - [ ] Se registra el estado del certificado (generado) para el tablero privado (HU-21).
 
 ## HU-08 · Enviar certificado por correo
 
@@ -19,6 +20,7 @@
 - Criterios de aceptación:
   - [ ] Se envía al correo capturado en HU-02 apenas se genera.
   - [ ] Si el envío falla, queda registrado y se puede reintentar.
+  - [ ] Se registra el estado del certificado (enviado o fallido) para el tablero privado (HU-21).
 - Notas: la fundación pidió "un correo o algo" para entregarlo; el correo es la opción por defecto.
 
 ## HU-09 · Descargar o reenviar certificado

@@ -21,6 +21,7 @@
   - [ ] Se piden: nombre, cédula o NIT, tipo de persona (natural/jurídica), tipo de donación, cuánto y qué se donó, y correo.
   - [ ] Los campos obligatorios se validan antes de enviar.
   - [ ] Los datos se guardan en un almacenamiento privado, nunca on-chain.
+  - [ ] La donación nace en estado "Pendiente" (HU-22) y con un proyecto asignado; las de dinero quedan en el proyecto por defecto "Donación monetaria" (HU-24).
 - Notas: el correo es necesario para HU-08. Pueden añadirse más campos según nuestras necesidades.
 
 ## HU-03 · Registrar donación en especie (alimentos)

@@ -15,6 +15,7 @@ Seguimiento de los requerimientos del Reto 1 "Donaciones trazables" con la funda
 - El memo de texto de Stellar admite máximo **28 bytes**: se usa un código corto que enlaza la transacción con el registro privado.
 - Datos mínimos por donación (pedidos por la fundación): cuánto, qué se donó, nombre, cédula, tipo de donación, persona natural o jurídica.
 - Tipos de donación: dinero, especie (alimentos), objetos (ropa, juguetes, etc.), servicio (voluntariado).
+- **Proyecto** (interno, privado) es el destino de cada donación y define qué tipos acepta (solo dinero, dinero y alimentos, etc.). **Programa** (público) es lo que ve el visitante; en el MVP hay uno solo, que se mapea a un proyecto por defecto.
 - Alcance del tablero público en el MVP: un solo programa, "Donación monetaria", sin metas.
 
 ## Prioridad
@@ -45,6 +46,12 @@ Estados: Pendiente · En curso · Hecha.
 | HU-17 | Ver todas las donaciones con datos completos | [E4](E4-tablero-privado.md) | Must | Pendiente |
 | HU-18 | Filtrar, buscar y exportar | [E4](E4-tablero-privado.md) | Should | Pendiente |
 | HU-19 | Reportes de transparencia por periodo | [E4](E4-tablero-privado.md) | Could | Pendiente |
+| HU-20 | Listado de donantes con total donado | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-21 | Ver estado del certificado de cada donación | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-22 | Estado de la donación: pendiente o recibida | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-23 | Gestionar proyectos | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-24 | Asignar una donación a un proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-25 | Segmentar el tablero por proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
 
 ## Preguntas abiertas
 
@@ -53,3 +60,7 @@ Estados: Pendiente · En curso · Hecha.
 3. ¿Se muestra algo del donante en el tablero público (alias opcional) o solo la wallet acortada?
 4. ¿Quién define y edita el "uso previsto del dinero"?
 5. ¿El certificado debe cumplir requisitos legales o tributarios en Colombia? Confirmar con la fundación.
+6. ¿Quién asigna el proyecto: el donante al donar o el administrador después?
+7. ¿Hace falta un estado adicional además de pendiente y recibida (por ejemplo cancelada o rechazada)?
+8. ¿Qué proyectos iniciales existen y qué tipos de donación acepta cada uno? (lista de la fundación)
+9. ¿Se puede reasignar a otro proyecto una donación ya recibida?
