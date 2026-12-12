@@ -222,7 +222,7 @@ En el MVP el valor en COP puede ser referencial y quedar marcado como pendiente 
 | Contabilidad por asientos y políticas | Permite los tres estados financieros sin rehacer el modelo |
 | Puertos y adaptadores | Cumple SOLID y permite cambiar BD, correo o red |
 
-## Stack propuesto (a confirmar con el equipo)
+## Stack
 
 TypeScript en frontend y backend, React para la web, API en Node, `@stellar/stellar-sdk` y Freighter, BD relacional (SQLite en desarrollo y PostgreSQL en producción) detrás de los repositorios.
 
