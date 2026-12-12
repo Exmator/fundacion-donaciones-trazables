@@ -64,3 +64,7 @@ Estados: Pendiente · En curso · Hecha.
 7. ¿Hace falta un estado adicional además de pendiente y recibida (por ejemplo cancelada o rechazada)?
 8. ¿Qué proyectos iniciales existen y qué tipos de donación acepta cada uno? (lista de la fundación)
 9. ¿Se puede reasignar a otro proyecto una donación ya recibida?
+10. ¿Cómo se calcula el valor en COP del certificado (TRM) y quién lo confirma: la fundación o su contador?
+11. ¿Quién es la firma autorizada del certificado (representante legal y contador o revisor fiscal) y dónde está la constancia del Régimen Tributario Especial?
+12. ¿Quién confirma la recepción de donaciones en especie, objetos y servicio?
+13. ¿Se crean HU para el módulo financiero (gastos por categoría, inventario de especie, pagos de papás, estados financieros)? Están diseñadas en la arquitectura pero sin HU.

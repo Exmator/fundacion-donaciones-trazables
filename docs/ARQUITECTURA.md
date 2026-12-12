@@ -1,68 +1,239 @@
 # Arquitectura
 
+DonaClaro registra donaciones de la fundación Semillas de Amor y las hace trazables sobre **Stellar testnet**. Esta arquitectura cubre las HU **Must** (MVP) y deja preparada la extensión a las HU Should y Could. Los flujos, clasificaciones y tratamientos contables salen de [`Info Stellar .docx.md`](Info%20Stellar%20.docx.md).
+
 ## Visión general
 
-DonaClaro no tiene backend ni base de datos. La **blockchain de Stellar es la fuente de verdad**: el formulario escribe pagos en ella y el tablero los lee de vuelta.
+La cadena prueba que el pago existe; una **base de datos privada** guarda lo que no puede ser público (datos del donante, estado, proyecto, certificado, contabilidad). Un **backend** une ambas cosas.
 
 ```
-Donante
-  │  elige programa + monto
-  ▼
-Página de donación (React)
-  │  construye transacción: payment + Memo.text(código)
-  ▼
-Freighter (wallet del donante firma)
-  │
-  ▼
-Stellar testnet ──► cuenta de la fundación
-                        │
-                        ▼
-              Horizon: /accounts/{fundación}/payments?join=transactions
-                        │
-                        ▼
-              Tablero público (agrupa por memo)
+Donante / Visitante / Administrador
+        │
+        ▼
+  React (web)  ── donación · tablero público · tablero privado
+        │  HTTP
+        ▼
+  API (controladores finos)
+        │
+        ▼
+  Casos de uso (aplicación)  ──►  Dominio (entidades y reglas)
+        │  puertos (interfaces)
+        ▼
+  Adaptadores:  SQL · Horizon · PDF · SMTP · Tasa de cambio · Sesión
 ```
 
-## Componentes
+Regla de dependencias: **todo apunta hacia el dominio**. El dominio y los casos de uso no importan SQL, Horizon, SMTP ni React.
 
-### 1. Configuración de programas (`src/programs.js`)
+## Principios SOLID aplicados
 
-Lista de programas con `code` (memo), `name` y `description`. Es la única fuente para el formulario y para el tablero.
+| Principio | Cómo se aplica |
+|---|---|
+| **S**: una responsabilidad | Un caso de uso por acción (`RegisterDonation`, `IssueCertificate`, …). Donación, certificado y contabilidad son módulos separados. |
+| **O**: abierto a extensión | Cada tipo de donación y cada tratamiento contable es una clase que implementa una interfaz. Agregar especie, objetos o servicio es añadir clases, no editar casos de uso. Lo mismo con los estados financieros. |
+| **L**: sustitución | Cualquier adaptador de un puerto (SQLite o PostgreSQL, SMTP o un falso de pruebas) se puede cambiar sin que el caso de uso lo note. |
+| **I**: interfaces pequeñas | Un puerto por necesidad (`Mailer` solo envía; `ChainGateway` solo lee la cadena). Nadie depende de métodos que no usa. |
+| **D**: depender de abstracciones | Los casos de uso reciben los puertos por constructor (inyección de dependencias). Los adaptadores se ensamblan en un único punto de composición. |
 
-### 2. Formulario de donación
+## Capas
 
-1. El donante conecta Freighter y se verifica que esté en testnet.
-2. Elige programa y monto; se valida que el monto sea positivo.
-3. Se carga la cuenta del donante desde Horizon y se construye una transacción con una operación `payment` hacia la fundación y `Memo.text(program.code)`.
-4. Freighter firma; la app envía la transacción a Horizon.
-5. Se muestra el **hash** y un enlace al explorador.
+```
+src/
+  domain/          entidades, reglas, catálogos, eventos
+  application/     casos de uso + puertos (interfaces)
+  infrastructure/  adaptadores: SQL, Horizon, PDF, SMTP, tasa, sesión
+  api/             rutas HTTP, validación de entrada, autenticación
+  main             composición: crea adaptadores e inyecta
+web/               React
+```
 
-### 3. Tablero público
+## Dominio
 
-1. Consulta `/accounts/{fundación}/payments?join=transactions&order=desc`.
-2. Filtra las operaciones tipo `payment` cuyo destino es la fundación (pagos entrantes) y en el activo nativo (XLM).
-3. Lee `transaction.memo` y lo asocia a un programa; si no coincide, va a **Sin clasificar**.
-4. Calcula total general, total por programa y lista de últimas donaciones.
-5. Se mantiene actualizado con `.stream()` de Horizon.
+### Entidades
+
+| Entidad | Datos clave |
+|---|---|
+| `Donor` | nombre o razón social, cédula o NIT, tipo de persona (natural/jurídica), correo |
+| `Donation` | donante, tipo, valor o descripción y cantidad, proyecto, estado (`PENDIENTE`/`RECIBIDA`), `requiresCertificate`, `memoCode`, `txHash?`, fecha de recepción |
+| `Project` | nombre, descripción, tipos de donación aceptados, activo |
+| `Certificate` | donación, número, estado (`NO_GENERADO`/`GENERADO`/`ENVIADO`/`FALLIDO`), fecha |
+| `User` (admin) | correo, hash de contraseña |
+
+**Proyecto vs. programa:** el *proyecto* es interno y define a dónde va cada donación y qué tipos acepta. El *programa* es lo que ve el público; en el MVP hay uno solo, "Donación monetaria", que se mapea a un proyecto por defecto.
+
+### Tipos de donación (estrategia)
+
+`DonationType` es una interfaz con una implementación por tipo: `MoneyDonation`, `InKindFoodDonation`, `ObjectDonation`, `ServiceDonation`. Cada una define sus campos, su validación y su política contable. `Project.accepts(type)` valida la asignación (HU-23, HU-24).
+
+- MVP: solo `MoneyDonation` está implementada de punta a punta.
+- Extensión: las otras tres se agregan sin tocar los casos de uso existentes.
+
+## Modelo financiero y contable
+
+Sigue la clasificación de `Info Stellar`. Es un módulo propio del dominio: cada hecho económico genera **asientos** (`LedgerEntry`) y los estados financieros se calculan desde ellos.
+
+### Tratamiento por concepto (`AccountingPolicy`, una por fila)
+
+| Concepto | Situación financiera | Resultados | Flujo de efectivo |
+|---|---|---|---|
+| Dinero recibido | Activo (bancos) | Ingreso por donaciones | Entrada de donaciones |
+| Alimentos, juguetes, ropa (especie) | Activo tangible (inventario) | Ingreso al recibir; gasto al entregar | No entra |
+| Otros en especie | Inventario o propiedad, planta y equipo | Ingreso al recibir | No entra |
+| Voluntariado | No se registra | Se informa en notas | No entra |
+| Pagos de papás en efectivo | Activo (caja) | Ingreso por cuotas o servicios | Entrada de pagos |
+| Seguridad social y salarios | Pasivo si se debe | Gasto | Operación |
+| Servicios y arriendo | Pasivo si se debe | Gasto | Operación |
+| Otros costos y variables | Pasivo si se debe | Costo o gasto | Operación |
+| Transporte y actividades | Pasivo si se debe | Gasto | Operación |
+| Propiedad, planta y equipo | Activo tangible | Depreciación | Inversión |
+
+### Categorías de uso del dinero (`ExpenseCategory`)
+
+Catálogo cerrado, no texto libre: seguridad social, salarios, servicios y arriendo, otros costos y variables, servicios adicionales (transporte y actividades), tangibles (propiedad, planta y equipo). Alimenta la sección "uso del dinero" del tablero público (HU-12) y el "en qué se invirtió" del tablero privado.
+
+### Eventos económicos
+
+| Evento | Genera |
+|---|---|
+| `DonationReceived` (dinero) | ingreso por donaciones; entrada de efectivo |
+| `DonationReceived` (especie) | entrada a inventario; ingreso al recibir |
+| `InKindDelivered` | salida de inventario; gasto al entregar |
+| `ParentPaymentReceived` | ingreso por cuotas o servicios; entrada de pagos |
+| `ExpensePaid` / `LiabilityIncurred` | gasto, pasivo si se debe; flujo de operación |
+| `AssetAcquired` / `AssetDepreciated` | activo tangible; inversión; depreciación |
+| Voluntariado | no genera asiento (solo nota) |
+
+Un suscriptor (`RecordLedgerEntry`) reacciona a cada evento y consulta la `AccountingPolicy` del concepto. Los casos de uso de donación no conocen la contabilidad.
+
+### Estados financieros (solo lectura sobre los asientos)
+
+- **Situación financiera:** activos tangibles y no tangibles, pasivos, patrimonio.
+- **Resultados:** ingresos por donaciones (dinero y especie), ingresos por pagos de papás, gastos y costos, excedente o déficit.
+- **Flujo de efectivo:** saldo inicial + entradas de donaciones + entradas de pagos − pagos y costos − compra de PP&E = saldo final.
+
+### Alcance en el MVP
+
+| Se implementa (MVP) | Queda diseñado, sin implementar |
+|---|---|
+| Catálogo de tipos, categorías y políticas | Gastos por categoría y proyecto |
+| Política y asiento de *dinero recibido* | Inventario de especie y su entrega |
+| `Donation.requiresCertificate` | Pagos de papás en efectivo |
+| Vínculo proyecto → categoría de uso | Depreciación y PP&E |
+| | Los tres estados financieros |
+
+## Puertos y adaptadores
+
+| Puerto | Responsabilidad | Adaptador inicial |
+|---|---|---|
+| `DonationRepository` | guardar y consultar donaciones y donantes | SQLite (dev) / PostgreSQL |
+| `ProjectRepository` | proyectos y tipos aceptados | SQLite / PostgreSQL |
+| `CertificateRepository` | certificados y su estado | SQLite / PostgreSQL |
+| `LedgerRepository` | asientos | SQLite / PostgreSQL |
+| `InventoryRepository` | movimientos de inventario (futuro) | SQLite / PostgreSQL |
+| `AccountingPolicyRegistry` | política por concepto | en memoria (catálogo) |
+| `ChainGateway` | verificar un pago, listar pagos de la fundación, seguir el stream | Horizon testnet |
+| `CertificateRenderer` | generar el PDF | librería de PDF |
+| `Mailer` | enviar correo con adjunto | SMTP |
+| `ExchangeRateProvider` | valor en COP (TRM) de la fecha | tasa referencial / servicio externo |
+| `AdminAuth` | iniciar sesión y validar sesión | sesión con cookie |
+| `Clock` | hora actual (pruebas deterministas) | reloj del sistema |
+
+## Casos de uso
+
+Cada uno hace una sola cosa. Las HU Must están en negrita.
+
+| Caso de uso | HU | Notas |
+|---|---|---|
+| **`RegisterDonation`** | 02, 06 | crea la donación `PENDIENTE` y genera el `memoCode` |
+| **`ConfirmMoneyDonation`** | 01, 22 | verifica en la cadena y pasa a `RECIBIDA` |
+| **`IssueCertificate`** | 07 | genera el PDF |
+| **`SendCertificate`** | 08 | envía por correo y registra el estado |
+| **`GetPublicDashboard`** | 11, 12, 13 | totales, uso del dinero y transacciones |
+| **`AdminLogin`** | 16 | |
+| **`ListDonations`** | 17, 21, 22 | con proyecto, estado y estado del certificado |
+| **`ListDonors`** | 20 | agrupa por cédula o NIT |
+| **`ManageProjects`** | 23 | |
+| **`AssignProject`** | 24 | valida `Project.accepts(type)` |
+| **`SummarizeByProject`** | 25 | totales por proyecto y tipo |
+| `StreamPublicTransactions` | 14 | extensión |
+| `RegisterInKindDonation` | 03, 04, 05 | extensión; genera inventario y asiento |
+| `MarkDonationReceived` | 22 | extensión; para especie, objetos y servicio |
+| `ResendCertificate` | 09 | extensión |
+| `VerifyCertificate` | 10 | extensión |
+| `FilterAndExportDonations` | 18 | extensión |
+| `TransparencyReport` | 19 | extensión |
+| `RegisterExpense`, `DeliverInKind`, `RegisterParentPayment` | nuevas | extensión contable |
+| `BuildFinancialPosition`, `BuildIncomeStatement`, `BuildCashFlow` | nuevas | extensión contable |
+
+## Flujo de una donación en dinero
+
+1. El donante llena sus datos y el monto. `POST /donations` crea la donación `PENDIENTE` con un `memoCode` corto.
+2. El frontend arma una transacción con una operación `payment` a la cuenta de la fundación y `Memo.text(memoCode)`.
+3. Freighter firma y la app envía la transacción a Horizon. Se muestra el hash y el enlace al explorador.
+4. El frontend llama `POST /donations/:id/confirm` con el hash.
+5. El backend **no confía en el cliente**: consulta Horizon y comprueba que la transacción existe, que el destino es la fundación, que el monto coincide y que el memo es el `memoCode`.
+6. La donación pasa a `RECIBIDA`, se publica `DonationReceived` y se registra el asiento contable.
+7. `IssueCertificate` genera el PDF y `SendCertificate` lo envía al correo. El estado del certificado queda registrado, incluso si el envío falla (se puede reintentar).
+
+Un vigilante opcional sobre el stream de Horizon sirve de respaldo si el donante cierra la página antes del paso 4.
+
+## Datos y privacidad
+
+- **Datos personales** (nombre, cédula o NIT, correo) viven solo en la BD privada. Nunca van en el memo ni en endpoints públicos.
+- El memo lleva únicamente el `memoCode` (máximo 28 bytes), que no revela a quién pertenece sin acceso a la BD.
+- **Tablero público:** se alimenta de la cadena (Horizon). Muestra hash, monto, fecha y wallet acortada, con enlace al explorador, en orden cronológico inverso. Así cualquiera puede verificar los datos sin confiar en nosotros.
+- **Tablero privado:** se alimenta de la BD y referencia el hash.
+- Todo ocurre en testnet, sin dinero real y sin datos de niños ni pacientes.
+
+## Certificado
+
+Debe cumplir lo que pide la DIAN según `Info Stellar`:
+
+| Campo | Fuente |
+|---|---|
+| Nombre o razón social, cédula o NIT del donante | BD (`Donor`) |
+| Nombre, NIT y tipo de entidad (ESAL); constancia RTE | configuración de la fundación |
+| Fecha de la donación | cadena (`Processed`) |
+| Clase de bien donado y cantidad | cadena (`Operations`) y tipo de donación |
+| Valor en COP | `ExchangeRateProvider` con la fecha de la donación |
+| Manera en que se efectuó | hash de la transacción (transferencia en blockchain) |
+| Destinación | proyecto asignado |
+| Firma autorizada | configuración (imagen o espacio para firma) |
+
+En el MVP el valor en COP puede ser referencial y quedar marcado como pendiente de confirmación por el contador. La validez fiscal real se confirma con la fundación.
+
+## Seguridad
+
+- La clave secreta de la fundación nunca está en el repositorio ni en la aplicación. La app solo necesita la clave pública de la cuenta receptora.
+- Los secretos y URLs se configuran por variables de entorno.
+- Sesión de administrador con cookie `httpOnly`; contraseñas guardadas con hash.
+- Todo endpoint del tablero privado exige sesión; el tablero público es de solo lectura.
+- Validación de entrada en la capa `api` y reglas de negocio en el dominio.
 
 ## Decisiones de diseño
 
 | Decisión | Motivo |
 |---|---|
+| Backend y BD privada | Los datos personales no pueden ir a la cadena; certificados y correo exigen servidor |
+| La cadena sigue siendo la fuente pública de verdad | Transparencia verificable sin confiar en la fundación |
+| Confirmar el pago en el servidor | El cliente podría mentir sobre el hash |
 | Sin contrato inteligente | El reto no lo requiere; un pago con memo basta y es auditable |
-| Sin backend | Menos piezas que fallen en la demo; la red guarda los datos |
-| Memo como código corto | El memo de texto admite solo 28 bytes |
-| Solo XLM en el MVP | Simplifica la agrupación; USDC queda en el roadmap |
-| Sin datos personales | El memo es público; solo lleva el código del programa |
+| Memo = código corto, no programa | Debe enlazar con el registro privado y caber en 28 bytes |
+| Solo XLM en el MVP | Simplifica; USDC queda como extensión |
+| Contabilidad por asientos y políticas | Permite los tres estados financieros sin rehacer el modelo |
+| Puertos y adaptadores | Cumple SOLID y permite cambiar BD, correo o red |
+
+## Stack propuesto (a confirmar con el equipo)
+
+TypeScript en frontend y backend, React para la web, API en Node, `@stellar/stellar-sdk` y Freighter, BD relacional (SQLite en desarrollo y PostgreSQL en producción) detrás de los repositorios.
 
 ## Limitaciones conocidas
 
-- Quien envíe solo puede escribir uno de los memos establecidos.
-- Horizon de testnet puede reiniciarse periódicamente (el historial de testnet no es permanente).
-- Los montos están en XLM de testnet, sin valor real.
+- Horizon de testnet puede reiniciarse y el historial de testnet no es permanente.
+- Los montos son XLM de testnet, sin valor real.
+- El valor en COP del certificado depende de una tasa externa que aún no está definida.
 
-## Seguridad
+## Hoja de ruta de extensión
 
-- La clave secreta de la fundación nunca se incluye en el repositorio ni en la aplicación.
-- Las claves públicas y URLs se configuran por variables de entorno.
-- El tablero es de solo lectura.
+1. HU Should: donaciones en especie y objetos, filtros y exportación, actualización en vivo, descargar y reenviar certificado.
+2. HU Could: servicio (voluntariado), verificación del certificado, reportes, tablero público con varios programas.
+3. Módulo financiero: gastos por categoría, inventario, pagos de papás, depreciación y los tres estados financieros.
