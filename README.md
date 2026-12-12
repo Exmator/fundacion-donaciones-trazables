@@ -5,7 +5,7 @@ Proyecto del **Reto 1 (Principiante)** de *Raíz: construye para donar* (BAF × 
 
 > El problema
 
-La fundación ... se apoya de las donaciones monetarias y en especie para brindar el acompañamiento y apoyo a los niños de La Calera que están adscritos a este programa de acompañamiento. Sin embargo, rara vez puede comprobar cuánto llegó y en qué se usó, sin mencionar que gasta tiempo armando reportes de transparencia a mano.
+La fundación Semillas de Amor se apoya de las donaciones monetarias y en especie para brindar el acompañamiento y apoyo a los niños de La Calera que están adscritos a este programa de acompañamiento. Sin embargo, rara vez puede comprobar cuánto llegó y en qué se usó, sin mencionar que gasta tiempo armando reportes de transparencia a mano.
 
 > ¿Cómo ve el donante en qué termina su aporte?
 
