@@ -129,7 +129,7 @@ Un suscriptor (`RecordLedgerEntry`) reacciona a cada evento y consulta la `Accou
 |---|---|
 | Catálogo de tipos, categorías y políticas | Gastos por categoría y proyecto |
 | Política y asiento de *dinero recibido* | Inventario de especie y su entrega |
-| `Donation.requiresCertificate` | Pagos de papás en efectivo |
+| `Donation.requiresCertificate` | Pagos de papás en efectivo (HU-31) |
 | Vínculo proyecto → categoría de uso | Depreciación y PP&E |
 | | Los tres estados financieros |
 
@@ -275,6 +275,8 @@ El certificado incluye todos los campos legales, pero sin constancia RTE ni firm
 | Sin contrato inteligente | El reto no lo requiere; un pago con memo basta y es auditable |
 | Memo = código corto, no programa | Debe enlazar con el registro privado y caber en 28 bytes |
 | Solo XLM en el MVP | Simplifica; USDC queda como extensión |
+| Reparto por montos, no un proyecto por donación | La fundación decide a qué va y cuánto, y el donante puede seguir su aporte |
+| Sin reasignación en el MVP | Evita historiales y reglas que la fundación aún no define |
 | Contabilidad por asientos y políticas | Permite los tres estados financieros sin rehacer el modelo |
 | Puertos y adaptadores | Cumple SOLID y permite cambiar BD, correo o red |
 
@@ -286,10 +288,25 @@ TypeScript en frontend y backend, React para la web, API en Node, `@stellar/stel
 
 - Horizon de testnet puede reiniciarse y el historial de testnet no es permanente.
 - Los montos son XLM de testnet, sin valor real.
-- El valor en COP del certificado depende de una tasa externa que aún no está definida.
+- El valor en COP depende de una API externa y no es la TRM oficial; el contador debe validarlo.
+- Los montos por proyecto no están en la cadena.
 
 ## Hoja de ruta de extensión
 
 1. HU Should: donaciones en especie y objetos, filtros y exportación, actualización en vivo, descargar y reenviar certificado.
-2. HU Could: servicio (voluntariado), verificación del certificado, reportes, tablero público con varios programas.
-3. Módulo financiero: gastos por categoría, inventario, pagos de papás, depreciación y los tres estados financieros.
+2. HU Could: servicio (voluntariado), verificación del certificado, reportes, tablero público con varios programas, reasignación de repartos (HU-28).
+3. Módulo financiero (épica E5, HU-29 a HU-36): gastos, inventario, pagos de papás, depreciación y los tres estados financieros.
+4. Automatizar el registro de donaciones que no son en dinero, para que el administrador solo apruebe.
+
+## Impacto en el código actual
+
+Cambios que estas decisiones piden en `web/src/features/dashboards/`:
+
+| Archivo | Cambio |
+|---|---|
+| `shared/dto/donation.dto.ts`, `shared/labels.ts` | estado `RECHAZADA`; `programId` y lista de repartos en vez de `projectId` |
+| `admin/ports.ts`, `admin/adapters/` | `assignProject` pasa a repartir con montos; el historial queda para HU-28 |
+| `admin/components/DonationsTable.tsx`, `admin/hooks/useDonations.ts` | formulario de reparto en lugar del selector de proyecto |
+| `admin/model/summarize-by-project.ts`, `donation-rules.ts` | totales desde repartos; reglas de desconfirmar y rechazar |
+| `admin/adapters/mock-admin-seed.ts` | seis proyectos y repartos de ejemplo |
+| `public/content/fund-usage.ts`, `public/ports.ts` | seis proyectos en vez de tres y montos por proyecto |
