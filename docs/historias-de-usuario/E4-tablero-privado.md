@@ -20,7 +20,7 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
   - [ ] Se listan donaciones de dinero, especie, objetos y servicio.
   - [ ] Cada fila muestra: cuánto, qué se donó, nombre, cédula o NIT, tipo de donación y tipo de persona.
   - [ ] Las donaciones en dinero muestran el hash de su transacción.
-  - [ ] Cada fila muestra también proyecto, estado (HU-22) y estado del certificado (HU-21).
+  - [ ] Cada fila muestra también programa, reparto por proyectos (o "Sin asignar"), estado (HU-22) y estado del certificado (HU-21).
 
 ## HU-18 · Filtrar, buscar y exportar
 
@@ -64,15 +64,19 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
   - [ ] Desde la fila se puede reenviar el certificado (ver HU-09).
 - Notas: depende de que HU-07 y HU-08 registren el estado.
 
-## HU-22 · Estado de la donación: pendiente o recibida
+## HU-22 · Estado de la donación: pendiente, recibida o rechazada
 
-**Como** administrador, **quiero** ver si una donación está pendiente o recibida **para** saber qué ya llegó a la fundación.
+**Como** administrador, **quiero** ver y actualizar el estado de cada donación **para** saber qué llegó a la fundación y qué no.
 
 - Prioridad: **Must** · Estado: Pendiente
 - Criterios de aceptación:
   - [ ] Toda donación nace como "Pendiente".
   - [ ] Las donaciones en dinero pasan a "Recibida" automáticamente al confirmarse el pago en Stellar testnet.
-  - [ ] Las de especie, objetos y servicio las marca como "Recibida" el administrador cuando llegan.
+  - [ ] Las de especie, objetos y servicio tienen un botón para confirmar la recepción ("Recibida") y otro para desconfirmarla (vuelve a "Pendiente").
+  - [ ] Cuando el donante desiste, la donación queda "Rechazada"; el administrador también puede marcarla así.
+  - [ ] Una donación en dinero confirmada en la cadena no se puede desconfirmar ni rechazar.
+  - [ ] Las rechazadas no suman en los totales, no se reparten y no generan certificado.
+  - [ ] Si se desconfirma una donación con certificado emitido, el certificado queda anulado ([pendiente](../PENDIENTES-FUNDACION.md) P-07).
   - [ ] Se puede filtrar por estado.
 
 ## HU-23 · Gestionar proyectos

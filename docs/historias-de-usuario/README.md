@@ -52,7 +52,7 @@ Estados: Pendiente · En curso · Hecha.
 | HU-19 | Reportes de transparencia por periodo | [E4](E4-tablero-privado.md) | Could | Pendiente |
 | HU-20 | Listado de donantes con total donado | [E4](E4-tablero-privado.md) | Must | Pendiente |
 | HU-21 | Ver estado del certificado de cada donación | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-22 | Estado de la donación: pendiente o recibida | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-22 | Estado de la donación: pendiente, recibida o rechazada | [E4](E4-tablero-privado.md) | Must | Pendiente |
 | HU-23 | Gestionar proyectos | [E4](E4-tablero-privado.md) | Must | Pendiente |
 | HU-24 | Asignar una donación a un proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
 | HU-25 | Segmentar el tablero por proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
