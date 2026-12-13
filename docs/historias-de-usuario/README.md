@@ -15,8 +15,12 @@ Seguimiento de los requerimientos del Reto 1 "Donaciones trazables" con la funda
 - El memo de texto de Stellar admite máximo **28 bytes**: se usa un código corto que enlaza la transacción con el registro privado.
 - Datos mínimos por donación (pedidos por la fundación): cuánto, qué se donó, nombre, cédula, tipo de donación, persona natural o jurídica.
 - Tipos de donación: dinero, especie (alimentos), objetos (ropa, juguetes, etc.), servicio (voluntariado).
-- **Proyecto** (interno, privado) es el destino de cada donación y define qué tipos acepta (solo dinero, dinero y alimentos, etc.). **Programa** (público) es lo que ve el visitante; en el MVP hay uno solo, que se mapea a un proyecto por defecto.
-- Alcance del tablero público en el MVP: un solo programa, "Donación monetaria", sin metas.
+- **Programa** (público): es a lo que dona el donante. En el MVP hay uno solo, "Donación monetaria".
+- **Proyecto** (interno, lo gestiona el administrador): organiza un programa y define qué tipos de donación acepta. El administrador reparte cada donación entre uno o varios proyectos, con montos; lo no repartido queda "Sin asignar".
+- Proyectos iniciales, todos solo en dinero: seguridad social; salarios; servicios y arriendo; otros costos y variables; servicios adicionales (transporte y actividades); tangibles (propiedad, planta y equipo).
+- Estados de una donación: **Pendiente**, **Recibida** y **Rechazada** (el donante quiso donar y luego desistió).
+- El tablero público identifica al donante solo con la wallet acortada y muestra cuánto va a cada proyecto. Sin metas.
+- El MVP solo recibe dinero. Especie, objetos y servicio quedan para después y los registra el administrador.
 
 ## Prioridad
 
@@ -53,18 +57,22 @@ Estados: Pendiente · En curso · Hecha.
 | HU-24 | Asignar una donación a un proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
 | HU-25 | Segmentar el tablero por proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
 
-## Preguntas abiertas
+## Decisiones tomadas
 
-1. ¿Quién registra las donaciones en especie, objetos y servicio: el donante en la web o el administrador en el tablero privado?
-2. ¿Qué backend/BD y servicio de correo usamos? (el stack no está definido; afecta HU-02 y HU-08).
-3. ¿Se muestra algo del donante en el tablero público (alias opcional) o solo la wallet acortada?
-4. ¿Quién define y edita el "uso previsto del dinero"?
-5. ¿El certificado debe cumplir requisitos legales o tributarios en Colombia? Confirmar con la fundación.
-6. ¿Quién asigna el proyecto: el donante al donar o el administrador después?
-7. ¿Hace falta un estado adicional además de pendiente y recibida (por ejemplo cancelada o rechazada)?
-8. ¿Qué proyectos iniciales existen y qué tipos de donación acepta cada uno? (lista de la fundación)
-9. ¿Se puede reasignar a otro proyecto una donación ya recibida?
-10. ¿Cómo se calcula el valor en COP del certificado (TRM) y quién lo confirma: la fundación o su contador?
-11. ¿Quién es la firma autorizada del certificado (representante legal y contador o revisor fiscal) y dónde está la constancia del Régimen Tributario Especial?
-12. ¿Quién confirma la recepción de donaciones en especie, objetos y servicio?
-13. ¿Se crean HU para el módulo financiero (gastos por categoría, inventario de especie, pagos de papás, estados financieros)? Están diseñadas en la arquitectura pero sin HU.
+Respuestas del equipo a las preguntas abiertas (12 de diciembre de 2026). Lo que depende de la fundación está en [Pendientes](../PENDIENTES-FUNDACION.md).
+
+| # | Tema | Decisión |
+|---|---|---|
+| D-01 | Registro de especie, objetos y servicio | Lo hace el administrador; automatizarlo queda a futuro. |
+| D-02 | BD y correo | SQLite en desarrollo y PostgreSQL en producción; correo intercambiable por el de la fundación. |
+| D-03 | Donante en el tablero público | Solo wallet acortada. |
+| D-04 | Uso del dinero | Los administradores deciden a qué proyectos va y cuánto. |
+| D-05 | Certificado | Debe cumplir los requisitos legales. |
+| D-06 | Programa y proyecto | El donante dona a un programa; el administrador reparte cada donación entre proyectos. |
+| D-07 | Estados | Se añade "Rechazada". |
+| D-08 | Proyectos iniciales | Los seis destinos del dinero listados arriba. |
+| D-09 | Reasignación | No en el MVP; se documenta como posibilidad. |
+| D-10 | Valor en COP | Automático para dinero; para especie está pendiente. |
+| D-11 | Firmas | Representante legal y contador, configurables; no hay constancia RTE. |
+| D-12 | Recepción de no monetarias | La fundación confirma o desconfirma con un botón. |
+| D-13 | Módulo financiero | Épica propia, fuera del MVP y dentro del proyecto. |
