@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { DonationRepository } from '../../application/ports';
+import type { Valuation } from '../../domain/certificate';
 import type { Donation, DonationStatus, PersonType } from '../../domain/donation';
 
 type Row = Record<string, string | null>;
@@ -77,5 +78,18 @@ export class SqliteDonationRepository implements DonationRepository {
 
   async markRejected(id: string): Promise<void> {
     this.db.prepare(`UPDATE donations SET status = 'RECHAZADA' WHERE id = ? AND status = 'PENDIENTE'`).run(id);
+  }
+
+  async saveValuation(id: string, { valueCop, copRate, isFallback }: Valuation): Promise<void> {
+    this.db
+      .prepare('UPDATE donations SET value_cop = ?, cop_rate = ?, rate_is_fallback = ? WHERE id = ? AND cop_rate IS NULL')
+      .run(valueCop, copRate, isFallback ? 1 : 0, id);
+  }
+
+  async findValuation(id: string): Promise<Valuation | null> {
+    const row = this.db
+      .prepare('SELECT value_cop, cop_rate, rate_is_fallback FROM donations WHERE id = ? AND cop_rate IS NOT NULL')
+      .get(id) as { value_cop: number; cop_rate: number; rate_is_fallback: number } | undefined;
+    return row ? { valueCop: row.value_cop, copRate: row.cop_rate, isFallback: row.rate_is_fallback === 1 } : null;
   }
 }

@@ -5,6 +5,7 @@ export interface AppConfig {
   dbPath: string;
   foundationPublicKey: string;
   networkPassphrase: string;
+  fallbackCopRate: number;
   horizonUrl: string;
 }
 
@@ -17,5 +18,6 @@ export function readConfig(env: Record<string, string | undefined>): AppConfig {
     foundationPublicKey: value('FOUNDATION_PUBLIC_KEY') ?? value('VITE_FOUNDATION_PUBLIC_KEY') ?? '',
     horizonUrl: value('HORIZON_URL') ?? value('VITE_HORIZON_URL') ?? 'https://horizon-testnet.stellar.org',
     networkPassphrase: TESTNET_PASSPHRASE, // el MVP solo opera en testnet
+    fallbackCopRate: Number(value('XLM_COP_RATE') ?? 440),
   };
 }

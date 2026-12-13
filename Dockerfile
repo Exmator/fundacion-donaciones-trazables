@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY tsconfig.json ./
 COPY src ./src
+COPY scripts ./scripts
 # El backend reutiliza los formatos de montos de la web.
 COPY web/src/features/dashboards/shared/format ./web/src/features/dashboards/shared/format
 RUN mkdir /data && chown node:node /data

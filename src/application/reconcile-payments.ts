@@ -11,6 +11,7 @@ export class ReconcilePayments {
     private readonly donations: DonationRepository,
     private readonly chain: ChainGateway,
     private readonly foundationKey: string,
+    private readonly onReceived: (donationId: string) => void = () => {},
   ) {}
 
   /** Devuelve cuántas donaciones pasaron a recibidas. */
@@ -21,7 +22,9 @@ export class ReconcilePayments {
       const donation = await this.donations.findByMemoCode(payment.memo!);
       if (!donation || donation.status === 'RECIBIDA') continue;
       if (!isPaymentFor(donation, payment, this.foundationKey)) continue;
-      if (await this.donations.markReceived(donation.id, payment.txHash, payment.createdAt)) confirmed++;
+      if (!(await this.donations.markReceived(donation.id, payment.txHash, payment.createdAt))) continue;
+      this.onReceived(donation.id);
+      confirmed++;
     }
     return confirmed;
   }

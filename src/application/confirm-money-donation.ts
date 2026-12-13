@@ -9,6 +9,7 @@ export class ConfirmMoneyDonation {
     private readonly donations: DonationRepository,
     private readonly chain: ChainGateway,
     private readonly foundationKey: string,
+    private readonly onReceived: (donationId: string) => void = () => {},
   ) {}
 
   async execute(donationId: string, txHash: string): Promise<Donation> {
@@ -20,7 +21,8 @@ export class ConfirmMoneyDonation {
     const payment = payments.find((p) => isPaymentFor(donation, p, this.foundationKey));
     if (!payment) throw new PaymentNotVerifiedError('No encontramos un pago que coincida con esta donación');
 
-    await this.donations.markReceived(donationId, payment.txHash, payment.createdAt);
+    const changed = await this.donations.markReceived(donationId, payment.txHash, payment.createdAt);
+    if (changed) this.onReceived(donationId);
     return (await this.donations.findById(donationId))!;
   }
 }

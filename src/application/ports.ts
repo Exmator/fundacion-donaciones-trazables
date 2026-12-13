@@ -1,3 +1,4 @@
+import type { Certificate, CertificateContent, CertificateStatus, Valuation } from '../domain/certificate';
 import type { Donation } from '../domain/donation';
 import type { ChainPayment } from '../domain/payment';
 
@@ -9,6 +10,9 @@ export interface DonationRepository {
   markReceived(id: string, txHash: string, receivedAt: string): Promise<boolean>;
   /** Solo desde pendiente. */
   markRejected(id: string): Promise<void>;
+  /** La tasa se guarda una sola vez: el certificado no cambia después. */
+  saveValuation(id: string, valuation: Valuation): Promise<void>;
+  findValuation(id: string): Promise<Valuation | null>;
 }
 
 export interface Clock {
@@ -20,4 +24,22 @@ export interface ChainGateway {
   getPayments(txHash: string): Promise<ChainPayment[]>;
   /** Pagos más recientes que ha recibido la cuenta. */
   listRecentPayments(account: string): Promise<ChainPayment[]>;
+}
+
+export interface ExchangeRateProvider {
+  /** COP por 1 XLM. */
+  getXlmCop(): Promise<{ rate: number; isFallback: boolean }>;
+}
+
+export interface CertificateRepository {
+  findByDonationId(donationId: string): Promise<Certificate | null>;
+  /** Aparta el consecutivo de la donación (NO_GENERADO); si ya existe devuelve el mismo. */
+  reserve(donationId: string): Promise<{ sequence: number; status: CertificateStatus }>;
+  saveGenerated(donationId: string, number: string, pdf: Uint8Array, issuedAt: string): Promise<void>;
+  /** Donaciones recibidas que aún no tienen PDF. */
+  listPendingDonationIds(): Promise<string[]>;
+}
+
+export interface CertificateRenderer {
+  render(content: CertificateContent): Promise<Uint8Array>;
 }

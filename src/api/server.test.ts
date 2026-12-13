@@ -22,6 +22,7 @@ function testServer() {
     confirm: new ConfirmMoneyDonation(donations, chain, `G${'F'.repeat(55)}`),
     reject: new RejectDonation(donations),
     donations,
+    certificates: { findByDonationId: async () => null },
     payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },
   });
 }

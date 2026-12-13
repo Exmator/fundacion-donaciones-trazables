@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { explorerTxUrl, shortenHash, shortenWallet } from '../dashboards/shared/format/text';
 import { confirmDonation, rejectDonation, type CreatedDonation, type PublicDonation } from './api';
+import { CertificateNotice } from './CertificateNotice';
 import { signPayment } from './freighter';
 import { createPaymentFlow } from './payment-flow';
 
@@ -40,7 +41,7 @@ export function PaymentStep({ donation, onRestart }: { donation: CreatedDonation
       <main className="donation">
         <h1>¡Gracias por tu donación!</h1>
         <p>
-          Recibimos <strong>{result.amountXlm} XLM</strong> con el código <code>{result.memoCode}</code>.
+          Recibimos <strong>{result.amountXlm} XLM</strong> con el código memo <code>{result.memoCode}</code>.
         </p>
         <p>
           Transacción:{' '}
@@ -48,6 +49,7 @@ export function PaymentStep({ donation, onRestart }: { donation: CreatedDonation
             {shortenHash(result.txHash)}
           </a>
         </p>
+        <CertificateNotice donationId={result.id} />
         {restart}
       </main>
     );
@@ -68,7 +70,7 @@ export function PaymentStep({ donation, onRestart }: { donation: CreatedDonation
       <h1>Confirma tu donación</h1>
       <p>
         <strong>{donation.amountXlm} XLM</strong> para la cuenta{' '}
-        <code>{shortenWallet(donation.payment.destination)}</code>, con el código{' '}
+        <code>{shortenWallet(donation.payment.destination)}</code>, con el código memo {' '}
         <code>{donation.memoCode}</code>.
       </p>
       {error && (

@@ -42,3 +42,14 @@ export const registerDonation = (form: DonationForm) => post<CreatedDonation>('/
 export const confirmDonation = (id: string, txHash: string) =>
   post<PublicDonation>(`/donations/${id}/confirm`, { txHash });
 export const rejectDonation = (id: string) => post<PublicDonation>(`/donations/${id}/reject`, {});
+
+export interface CertificateInfo {
+  number: string;
+  status: 'NO_GENERADO' | 'GENERADO' | 'ENVIADO' | 'FALLIDO';
+}
+
+export async function getCertificate(donationId: string): Promise<CertificateInfo | null> {
+  const response = await fetch(`/api/donations/${donationId}`);
+  if (!response.ok) return null;
+  return ((await response.json()) as { certificate: CertificateInfo | null }).certificate;
+}

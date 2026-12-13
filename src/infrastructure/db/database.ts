@@ -23,6 +23,19 @@ const MIGRATIONS: string[] = [
   `ALTER TABLE donations ADD COLUMN memo_code TEXT;
    UPDATE donations SET memo_code = program_code || '-' || hex(randomblob(4));
    CREATE UNIQUE INDEX donations_memo_code ON donations (memo_code)`,
+  // HU-07: tasa usada en cada donación y su certificado.
+  `ALTER TABLE donations ADD COLUMN value_cop INTEGER;
+   ALTER TABLE donations ADD COLUMN cop_rate REAL;
+   ALTER TABLE donations ADD COLUMN rate_is_fallback INTEGER;
+   CREATE TABLE certificates (
+     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+     donation_id TEXT NOT NULL UNIQUE REFERENCES donations (id),
+     number TEXT UNIQUE,
+     status TEXT NOT NULL DEFAULT 'NO_GENERADO'
+       CHECK (status IN ('NO_GENERADO', 'GENERADO', 'ENVIADO', 'FALLIDO')),
+     pdf BLOB,
+     issued_at TEXT
+   )`,
 ];
 
 export function openDatabase(path: string): DatabaseSync {

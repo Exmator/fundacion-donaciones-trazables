@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { ConfirmMoneyDonation } from '../application/confirm-money-donation';
-import type { DonationRepository } from '../application/ports';
+import type { CertificateRepository, DonationRepository } from '../application/ports';
 import type { RegisterDonation } from '../application/register-donation';
 import type { RejectDonation } from '../application/reject-donation';
 import type { Donation, DonationInput } from '../domain/donation';
@@ -18,6 +18,7 @@ export interface DonationUseCases {
   confirm: ConfirmMoneyDonation;
   reject: RejectDonation;
   donations: Pick<DonationRepository, 'findById'>;
+  certificates: Pick<CertificateRepository, 'findByDonationId'>;
   payment: PaymentSettings;
 }
 
@@ -37,7 +38,8 @@ export function donationRoutes(app: FastifyInstance, useCases: DonationUseCases)
   app.get<ById>('/api/donations/:id', async (request) => {
     const donation = await useCases.donations.findById(request.params.id);
     if (!donation) throw new NotFoundError('Donación no encontrada');
-    return toPublicDonation(donation);
+    const certificate = await useCases.certificates.findByDonationId(donation.id);
+    return { ...toPublicDonation(donation), certificate };
   });
 
   app.post<ById>('/api/donations/:id/confirm', async (request) => {
