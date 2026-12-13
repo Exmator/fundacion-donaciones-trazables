@@ -53,3 +53,6 @@ export async function getCertificate(donationId: string): Promise<CertificateInf
   if (!response.ok) return null;
   return ((await response.json()) as { certificate: CertificateInfo | null }).certificate;
 }
+
+export const sendCertificate = (donationId: string) =>
+  post<CertificateInfo>(`/donations/${donationId}/certificate/send`, {});

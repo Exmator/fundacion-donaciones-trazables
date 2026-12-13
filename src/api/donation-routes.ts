@@ -3,6 +3,7 @@ import type { ConfirmMoneyDonation } from '../application/confirm-money-donation
 import type { CertificateRepository, DonationRepository } from '../application/ports';
 import type { RegisterDonation } from '../application/register-donation';
 import type { RejectDonation } from '../application/reject-donation';
+import type { SendCertificate } from '../application/send-certificate';
 import type { Donation, DonationInput } from '../domain/donation';
 import { NotFoundError } from '../domain/errors';
 
@@ -17,6 +18,7 @@ export interface DonationUseCases {
   register: RegisterDonation;
   confirm: ConfirmMoneyDonation;
   reject: RejectDonation;
+  sendCertificate: Pick<SendCertificate, 'execute'>;
   donations: Pick<DonationRepository, 'findById'>;
   certificates: Pick<CertificateRepository, 'findByDonationId'>;
   payment: PaymentSettings;
@@ -49,5 +51,10 @@ export function donationRoutes(app: FastifyInstance, useCases: DonationUseCases)
 
   app.post<ById>('/api/donations/:id/reject', async (request) =>
     toPublicDonation(await useCases.reject.execute(request.params.id)),
+  );
+
+  // HU-08: reintento del donante. Un certificado ya enviado no se vuelve a enviar.
+  app.post<ById>('/api/donations/:id/certificate/send', async (request) =>
+    useCases.sendCertificate.execute(request.params.id),
   );
 }

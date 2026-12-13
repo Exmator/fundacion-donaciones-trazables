@@ -8,19 +8,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado actual
 
-Solo existe la lógica de los tableros público y privado en `web/src/features/dashboards/`. Todavía **no** hay `package.json`, `tsconfig`, Vite, `main.tsx`, backend, formulario de donación, firma con Freighter ni certificados.
-
-La guía de integración importa desde un `index.ts` de `features/dashboards` y usa un componente `AdminDashboard`: **ninguno de los dos existe aún**.
+- **Hecho (épicas 1 y 2, HU Must):** registro de donaciones, memo, pago en testnet con Freighter, certificado PDF y envío por correo. API en `src/`, página de donación en `web/src/features/donation/`.
+- **Tableros (épicas 3 y 4, de otros integrantes):** `web/src/features/dashboards/`, montados sin modificarlos en `/transparencia` y `/admin`. No existe aún ningún endpoint `/admin/*`, así que `/admin` usa datos ficticios.
 
 ## Comandos
 
-Sin `package.json` no hay build, lint ni servidor de desarrollo; agregarlos aquí cuando existan. Las pruebas usan Vitest y corren desde `web/`:
-
 ```bash
-npx vitest run                  # todas
-npx vitest run stroops          # archivos cuyo nombre contiene "stroops"
-npx vitest run -t "testnet"     # casos cuyo nombre contiene "testnet"
+docker compose up --build -d      # api :3000, web :8080, Mailpit :8025 (requiere .env)
+npm test && npm run typecheck     # backend (raíz)
+npm test -- memo                  # un solo archivo
+cd web && npm test && npm run typecheck && npm run build
+npm run dev                       # API sin Docker; en otra terminal: cd web && npm run dev
+npm run testnet:account           # crea la cuenta receptora en testnet
+npm run demo:donate               # donación real de punta a punta contra la API
+npm run certificate:export        # saca un PDF (en Docker, con OUT=/data/certificado.pdf)
 ```
+
+No hay linter configurado.
 
 ## Documentos
 
@@ -38,7 +42,9 @@ Las HU cubren más que el reto (certificados, correo, contabilidad). Priorizar e
 
 **Idea central:** la cadena prueba que el pago existe; una BD privada guarda lo que no puede ser público (donante, estado, repartos, certificado). Un backend une ambas. Stack decidido: TypeScript, React 18, API en Node, `@stellar/stellar-sdk`, Freighter, SQLite (dev) / PostgreSQL.
 
-**Backend (por construir):** puertos y adaptadores, `domain/` → `application/` (un caso de uso por acción) → `infrastructure/` y `api/`, con un único punto de composición. Las dependencias apuntan al dominio.
+**Backend (`src/`):** puertos y adaptadores, `domain/` → `application/` (un caso de uso por acción) → `infrastructure/` y `api/`, compuestos solo en `src/main.ts`. SQLite usa `node:sqlite`; el esquema son migraciones que solo se agregan (`infrastructure/db/database.ts`). Un vigilante cada 15 s confirma pagos desde Horizon y reintenta certificados sin generar o sin enviar. El backend importa los formatos de `web/src/features/dashboards/shared/format` (el Dockerfile copia esa carpeta).
+
+Las rutas `/api/donations` no tienen sesión: el UUID de la donación es la llave y ninguna respuesta incluye datos personales.
 
 **Tableros (construido):** separados para que el diseño visual no toque la lógica.
 - `shared/dto` y `*/ports.ts`: contratos.

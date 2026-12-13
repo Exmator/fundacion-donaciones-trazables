@@ -38,7 +38,7 @@ Estados: Pendiente · En curso · Hecha.
 | HU-05 | Registrar donación de servicio | [E1](E1-registro-donaciones.md) | Could | Pendiente |
 | HU-06 | Vincular donación con la transacción vía memo | [E1](E1-registro-donaciones.md) | Must | Hecha |
 | HU-07 | Generar certificado de donación | [E2](E2-certificados.md) | Must | Hecha |
-| HU-08 | Enviar certificado por correo | [E2](E2-certificados.md) | Must | Pendiente |
+| HU-08 | Enviar certificado por correo | [E2](E2-certificados.md) | Must | Hecha |
 | HU-09 | Descargar o reenviar certificado | [E2](E2-certificados.md) | Should | Pendiente |
 | HU-10 | Verificar autenticidad del certificado | [E2](E2-certificados.md) | Could | Pendiente |
 | HU-11 | Ver total donado | [E3](E3-tablero-publico.md) | Must | Pendiente |

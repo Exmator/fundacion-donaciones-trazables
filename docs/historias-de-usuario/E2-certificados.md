@@ -21,13 +21,13 @@
 
 **Como** donante, **quiero** que el certificado llegue a mi correo **para** no tener que descargarlo manualmente.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] Se envía al correo capturado en HU-02 apenas se genera.
-  - [ ] Si el envío falla, queda registrado y se puede reintentar.
-  - [ ] Se registra el estado del certificado (enviado o fallido) para el tablero privado (HU-21).
-  - [ ] La fundación puede usar su propio servicio de correo cambiando la configuración, sin modificar el código de los casos de uso.
-  - [ ] En la demo se usa un correo de prueba (Ethereal) que muestra el mensaje sin entregarlo a buzones reales.
+  - [x] Se envía al correo capturado en HU-02 apenas se genera.
+  - [x] Si el envío falla, queda registrado y se puede reintentar.
+  - [x] Se registra el estado del certificado (enviado o fallido) para el tablero privado (HU-21).
+  - [x] La fundación puede usar su propio servicio de correo cambiando la configuración, sin modificar el código de los casos de uso.
+  - [x] En la demo se usa un correo de prueba que muestra el mensaje sin entregarlo a buzones reales: Mailpit (local, por defecto) o Ethereal cambiando las variables `SMTP_*`.
 - Notas: la fundación pidió "un correo o algo" para entregarlo; el correo es la opción por defecto.
 
 ## HU-09 · Descargar o reenviar certificado

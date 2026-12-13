@@ -62,3 +62,12 @@ if (process.argv.includes('--sin-confirmar')) {
 }
 console.log(`Estado final: ${status}`);
 if (status !== 'RECIBIDA') process.exit(1);
+
+type Delivery = { number: string; status: string } | null;
+let certificate = null as Delivery;
+for (let i = 0; i < 20 && certificate?.status !== 'ENVIADO'; i++) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  ({ certificate } = await api<{ certificate: Delivery }>(`/donations/${donation.id}`));
+}
+console.log(`Certificado ${certificate?.number}: ${certificate?.status}`);
+if (certificate?.status !== 'ENVIADO') process.exit(1);

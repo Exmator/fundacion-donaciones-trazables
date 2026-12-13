@@ -36,6 +36,10 @@ const MIGRATIONS: string[] = [
      pdf BLOB,
      issued_at TEXT
    )`,
+  // HU-08: intentos de envío del certificado.
+  `ALTER TABLE certificates ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE certificates ADD COLUMN sent_at TEXT;
+   ALTER TABLE certificates ADD COLUMN send_error TEXT`,
 ];
 
 export function openDatabase(path: string): DatabaseSync {

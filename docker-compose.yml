@@ -5,6 +5,11 @@ services:
       FOUNDATION_PUBLIC_KEY: ${VITE_FOUNDATION_PUBLIC_KEY:-}
       HORIZON_URL: ${VITE_HORIZON_URL:-https://horizon-testnet.stellar.org}
       DB_PATH: /data/donaclaro.db
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       XLM_COP_RATE: ${XLM_COP_RATE:-}
       FOUNDATION_NAME: ${FOUNDATION_NAME:-}
       FOUNDATION_NIT: ${FOUNDATION_NIT:-}
@@ -32,6 +37,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:8025:8025" # bandeja web
+      - "127.0.0.1:1025:1025" # SMTP para npm run dev
 
 volumes:
   donaclaro-data:

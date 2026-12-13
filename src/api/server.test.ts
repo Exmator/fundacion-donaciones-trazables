@@ -21,6 +21,7 @@ function testServer() {
     register: new RegisterDonation(donations, { now: () => new Date() }),
     confirm: new ConfirmMoneyDonation(donations, chain, `G${'F'.repeat(55)}`),
     reject: new RejectDonation(donations),
+    sendCertificate: { execute: async () => ({ number: 'DC-2026-000001', status: 'ENVIADO' as const }) },
     donations,
     certificates: { findByDonationId: async () => null },
     payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },

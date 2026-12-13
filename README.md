@@ -19,6 +19,32 @@ Una aplicación web para que los donantes envíen dinero a una fundación de ni�
 - Dashboard público: lee los pagos de la cuenta y muestra totales y destino por programa.
 - Sin smart contract.
 
+## Cómo correr la demo
+
+Necesitas Docker Desktop y, para pagar desde el navegador, la extensión [Freighter](https://www.freighter.app) en **Test Net** con una cuenta fondeada por Friendbot.
+
+```bash
+cp .env.example .env
+npm install && npm run testnet:account   # crea la cuenta de la fundación; pega la clave en .env
+docker compose up --build -d
+```
+
+| Dirección | Qué es |
+|---|---|
+| http://localhost:8080 | Donar |
+| http://localhost:8080/transparencia | Tablero público |
+| http://localhost:8080/admin | Tablero privado (datos ficticios: `admin@fundacion.test` / `demo1234`) |
+| http://localhost:8025 | Bandeja de correo de prueba (Mailpit) |
+
+Respaldo sin navegador, con un pago real en testnet: `npm run demo:donate`.
+
+Para sacar el PDF del último certificado:
+
+```bash
+docker compose exec -e OUT=/data/certificado.pdf api npm run certificate:export
+docker compose cp api:/data/certificado.pdf .
+```
+
 ## Criterios del jurado
 
 | Puntos | Criterio |

@@ -5,6 +5,7 @@ import { IssueCertificate } from './application/issue-certificate';
 import { ReconcilePayments } from './application/reconcile-payments';
 import { RegisterDonation } from './application/register-donation';
 import { RejectDonation } from './application/reject-donation';
+import { SendCertificate } from './application/send-certificate';
 import { CoinbaseRateProvider } from './infrastructure/coinbase-rate';
 import { readConfig } from './infrastructure/config';
 import { openDatabase } from './infrastructure/db/database';
@@ -13,8 +14,10 @@ import { SqliteDonationRepository } from './infrastructure/db/sqlite-donation-re
 import { readFoundationSettings } from './infrastructure/foundation-settings';
 import { HorizonGateway } from './infrastructure/horizon-gateway';
 import { PdfCertificateRenderer } from './infrastructure/pdf-certificate-renderer';
+import { SmtpMailer } from './infrastructure/smtp-mailer';
 
 const WATCH_EVERY_MS = 15_000;
+const MAX_SEND_ATTEMPTS = 5; // después queda FALLIDO hasta un reintento manual
 
 const config = readConfig(process.env);
 if (!/^G[A-Z2-7]{55}$/.test(config.foundationPublicKey)) {
@@ -35,9 +38,17 @@ const issueCertificate = new IssueCertificate(
   clock,
 );
 
+const sendCertificate = new SendCertificate(donations, certificates, new SmtpMailer(config.smtp), clock);
+
+async function deliver(donationId: string): Promise<void> {
+  await issueCertificate.execute(donationId);
+  const { number, status } = await sendCertificate.execute(donationId);
+  if (status === 'FALLIDO') app.log.warn(`No se pudo enviar el certificado ${number}`);
+}
+
 // Evento "donación recibida": no bloquea la respuesta; si falla, el vigilante reintenta.
 function onReceived(donationId: string): void {
-  issueCertificate.execute(donationId).catch((error) => app.log.error(error, 'No se pudo generar el certificado'));
+  deliver(donationId).catch((error) => app.log.error(error, 'No se pudo entregar el certificado'));
 }
 
 const reconcile = new ReconcilePayments(donations, chain, config.foundationPublicKey, onReceived);
@@ -47,6 +58,7 @@ const app = buildServer(
     register: new RegisterDonation(donations, clock),
     confirm: new ConfirmMoneyDonation(donations, chain, config.foundationPublicKey, onReceived),
     reject: new RejectDonation(donations),
+    sendCertificate,
     donations,
     certificates,
     payment: {
@@ -68,8 +80,9 @@ async function watch(): Promise<void> {
   }
   try {
     for (const id of await certificates.listPendingDonationIds()) await issueCertificate.execute(id);
+    for (const id of await certificates.listUnsentDonationIds(MAX_SEND_ATTEMPTS)) await sendCertificate.execute(id);
   } catch (error) {
-    app.log.warn(error, 'No se pudieron generar certificados pendientes');
+    app.log.warn(error, 'No se pudieron entregar certificados pendientes');
   }
   setTimeout(watch, WATCH_EVERY_MS).unref();
 }

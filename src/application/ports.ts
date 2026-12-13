@@ -43,3 +43,23 @@ export interface CertificateRepository {
 export interface CertificateRenderer {
   render(content: CertificateContent): Promise<Uint8Array>;
 }
+
+export interface MailMessage {
+  to: string;
+  subject: string;
+  text: string;
+  attachments: { filename: string; content: Uint8Array }[];
+}
+
+/** La fundación cambia de proveedor con otra implementación o configuración. */
+export interface Mailer {
+  send(message: MailMessage): Promise<{ ok: boolean; detail?: string }>;
+}
+
+export interface CertificateDeliveryRepository {
+  findByDonationId(donationId: string): Promise<Certificate | null>;
+  findPdf(donationId: string): Promise<Uint8Array | null>;
+  saveDelivery(donationId: string, result: { ok: boolean; detail?: string }, at: string): Promise<void>;
+  /** Generados o fallidos que aún tienen intentos automáticos. */
+  listUnsentDonationIds(maxAttempts: number): Promise<string[]>;
+}

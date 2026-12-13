@@ -6,6 +6,7 @@ export interface AppConfig {
   foundationPublicKey: string;
   networkPassphrase: string;
   fallbackCopRate: number;
+  smtp: { host: string; port: number; user?: string; pass?: string; from: string };
   horizonUrl: string;
 }
 
@@ -19,5 +20,12 @@ export function readConfig(env: Record<string, string | undefined>): AppConfig {
     horizonUrl: value('HORIZON_URL') ?? value('VITE_HORIZON_URL') ?? 'https://horizon-testnet.stellar.org',
     networkPassphrase: TESTNET_PASSPHRASE, // el MVP solo opera en testnet
     fallbackCopRate: Number(value('XLM_COP_RATE') ?? 440),
+    smtp: {
+      host: value('SMTP_HOST') ?? 'localhost',
+      port: Number(value('SMTP_PORT') ?? 1025),
+      user: value('SMTP_USER'),
+      pass: value('SMTP_PASS'),
+      from: value('MAIL_FROM') ?? 'DonaClaro <certificados@donaclaro.test>',
+    },
   };
 }
