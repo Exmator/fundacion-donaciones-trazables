@@ -1,5 +1,6 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { parseDonationInput, type Donation, type DonationInput } from '../domain/donation';
+import { generateMemoCode } from '../domain/memo';
 import { MONEY_PROGRAM } from '../domain/program';
 import type { Clock, DonationRepository } from './ports';
 
@@ -15,6 +16,7 @@ export class RegisterDonation {
     const donation: Donation = {
       id: randomUUID(), // no adivinable: sirve como llave de la donación para el donante
       programCode: MONEY_PROGRAM.code,
+      memoCode: generateMemoCode(MONEY_PROGRAM, randomBytes),
       type: 'DINERO',
       description: 'Donación en dinero (XLM)',
       amountXlm,

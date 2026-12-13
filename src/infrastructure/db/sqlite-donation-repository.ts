@@ -8,6 +8,7 @@ function toDonation(row: Row): Donation {
   return {
     id: row.id!,
     programCode: row.program_code!,
+    memoCode: row.memo_code!,
     type: 'DINERO',
     description: row.description!,
     amountXlm: row.amount_xlm!,
@@ -32,8 +33,8 @@ export class SqliteDonationRepository implements DonationRepository {
     this.db
       .prepare(
         `INSERT INTO donations (id, program_code, type, description, amount_xlm, donor_name,
-           donor_document_id, donor_person_type, donor_email, status, tx_hash, created_at, received_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           donor_document_id, donor_person_type, donor_email, status, tx_hash, created_at, received_at, memo_code)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         donation.id,
@@ -49,11 +50,17 @@ export class SqliteDonationRepository implements DonationRepository {
         donation.txHash,
         donation.createdAt,
         donation.receivedAt,
+        donation.memoCode,
       );
   }
 
   async findById(id: string): Promise<Donation | null> {
     const row = this.db.prepare('SELECT * FROM donations WHERE id = ?').get(id) as Row | undefined;
+    return row ? toDonation(row) : null;
+  }
+
+  async findByMemoCode(memoCode: string): Promise<Donation | null> {
+    const row = this.db.prepare('SELECT * FROM donations WHERE memo_code = ?').get(memoCode) as Row | undefined;
     return row ? toDonation(row) : null;
   }
 }

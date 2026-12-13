@@ -15,6 +15,7 @@ export interface Donor {
 export interface Donation {
   id: string;
   programCode: string;
+  memoCode: string; // único; viaja en el memo del pago
   type: 'DINERO'; // especie, objetos y servicio son HU futuras
   description: string;
   amountXlm: string;

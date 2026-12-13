@@ -7,8 +7,8 @@ export interface DonationUseCases {
 }
 
 /** Vista pública de una donación: nunca incluye datos del donante. */
-export function toPublicDonation({ id, programCode, amountXlm, status, txHash }: Donation) {
-  return { id, programCode, amountXlm, status, txHash };
+export function toPublicDonation({ id, programCode, memoCode, amountXlm, status, txHash }: Donation) {
+  return { id, programCode, memoCode, amountXlm, status, txHash };
 }
 
 export function donationRoutes(app: FastifyInstance, useCases: DonationUseCases): void {

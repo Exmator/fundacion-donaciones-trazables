@@ -40,3 +40,20 @@ describe('RegisterDonation (HU-02)', () => {
     await expect(setup().register.execute({ ...INPUT, amountXlm })).rejects.toThrow(ValidationError);
   });
 });
+
+describe('vínculo entre donación y memo (HU-06)', () => {
+  it('encuentra el registro privado con el código del memo', async () => {
+    const { repository, register } = setup();
+    const first = await register.execute(INPUT);
+    const second = await register.execute(INPUT);
+    expect(first.memoCode).not.toBe(second.memoCode);
+    expect((await repository.findByMemoCode(second.memoCode))?.id).toBe(second.id);
+    expect(await repository.findByMemoCode('DM-00000000')).toBeNull();
+  });
+
+  it('no incluye datos personales en el memo', async () => {
+    const { memoCode, donor } = await setup().register.execute(INPUT);
+    expect(memoCode).not.toContain(donor.documentId);
+    expect(memoCode).toMatch(/^DM-[0-9A-Z]{8}$/);
+  });
+});

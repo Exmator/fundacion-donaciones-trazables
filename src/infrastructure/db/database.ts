@@ -19,6 +19,10 @@ const MIGRATIONS: string[] = [
      created_at TEXT NOT NULL,
      received_at TEXT
    )`,
+  // HU-06. El relleno cubre filas creadas antes de existir el memo.
+  `ALTER TABLE donations ADD COLUMN memo_code TEXT;
+   UPDATE donations SET memo_code = program_code || '-' || hex(randomblob(4));
+   CREATE UNIQUE INDEX donations_memo_code ON donations (memo_code)`,
 ];
 
 export function openDatabase(path: string): DatabaseSync {

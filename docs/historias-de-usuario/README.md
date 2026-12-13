@@ -36,7 +36,7 @@ Estados: Pendiente · En curso · Hecha.
 | HU-03 | Registrar donación en especie | [E1](E1-registro-donaciones.md) | Should | Pendiente |
 | HU-04 | Registrar donación de objetos | [E1](E1-registro-donaciones.md) | Should | Pendiente |
 | HU-05 | Registrar donación de servicio | [E1](E1-registro-donaciones.md) | Could | Pendiente |
-| HU-06 | Vincular donación con la transacción vía memo | [E1](E1-registro-donaciones.md) | Must | Pendiente |
+| HU-06 | Vincular donación con la transacción vía memo | [E1](E1-registro-donaciones.md) | Must | Hecha |
 | HU-07 | Generar certificado de donación | [E2](E2-certificados.md) | Must | Pendiente |
 | HU-08 | Enviar certificado por correo | [E2](E2-certificados.md) | Must | Pendiente |
 | HU-09 | Descargar o reenviar certificado | [E2](E2-certificados.md) | Should | Pendiente |

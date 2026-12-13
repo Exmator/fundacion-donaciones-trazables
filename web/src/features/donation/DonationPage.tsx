@@ -42,6 +42,9 @@ export function DonationPage() {
         <p>
           Tu donación de <strong>{donation.amountXlm} XLM</strong> quedó pendiente de pago.
         </p>
+        <p>
+          Código de tu donación: <code>{donation.memoCode}</code>
+        </p>
       </main>
     );
   }

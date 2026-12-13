@@ -70,10 +70,10 @@
 
 **Como** equipo de desarrollo, **queremos** enlazar el registro privado con la transacción on-chain **para** mantener trazabilidad sin exponer datos personales.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] El memo lleva el código del programa y un código único de la donación (por ejemplo `DM-7F3K9Q2A`), máximo 28 bytes.
-  - [ ] Con el prefijo se sabe el programa leyendo solo la cadena, sin consultar la base de datos.
-  - [ ] Con ese código se encuentra el registro privado de la donación.
-  - [ ] El memo no contiene nombre, cédula ni correo.
-  - [ ] Un pago sin memo válido se clasifica como "Sin clasificar".
+  - [x] El memo lleva el código del programa y un código único de la donación (por ejemplo `DM-7F3K9Q2A`), máximo 28 bytes.
+  - [x] Con el prefijo se sabe el programa leyendo solo la cadena, sin consultar la base de datos.
+  - [x] Con ese código se encuentra el registro privado de la donación.
+  - [x] El memo no contiene nombre, cédula ni correo.
+  - [x] Un pago sin memo válido se clasifica como "Sin clasificar".

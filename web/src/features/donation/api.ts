@@ -3,6 +3,7 @@ import type { DonationForm, FormErrors } from './validation';
 export interface PublicDonation {
   id: string;
   programCode: string;
+  memoCode: string;
   amountXlm: string;
   status: 'PENDIENTE' | 'RECIBIDA' | 'RECHAZADA';
   txHash: string | null;
