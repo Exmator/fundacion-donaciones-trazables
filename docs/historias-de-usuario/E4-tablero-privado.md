@@ -81,33 +81,35 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
 
 ## HU-23 · Gestionar proyectos
 
-**Como** administrador, **quiero** crear y editar proyectos e indicar qué tipos de donación acepta cada uno **para** organizar a dónde va lo que se recibe.
+**Como** administrador, **quiero** crear y editar los proyectos de cada programa **para** organizar a dónde va lo que se recibe.
 
 - Prioridad: **Must** · Estado: Pendiente
 - Criterios de aceptación:
-  - [ ] Se puede crear, editar y desactivar un proyecto con nombre y descripción.
-  - [ ] Cada proyecto define los tipos aceptados: dinero, especie, objetos, servicio, o cualquier combinación.
-  - [ ] Hay proyectos solo en dinero y proyectos mixtos (por ejemplo dinero y alimentos).
-  - [ ] Un proyecto desactivado no puede recibir nuevas asignaciones, pero conserva su historial.
-- Notas: "proyecto" es interno y privado. El "programa" público del MVP ("Donación monetaria") se mapea a un proyecto por defecto.
+  - [ ] Se puede crear, editar y desactivar un proyecto con nombre y descripción pública.
+  - [ ] Cada proyecto pertenece a un programa y define los tipos aceptados: dinero, especie, objetos, servicio o una combinación.
+  - [ ] Vienen precargados, solo en dinero: seguridad social; salarios; servicios y arriendo; otros costos y variables; servicios adicionales (transporte y actividades); tangibles (propiedad, planta y equipo).
+  - [ ] Un proyecto desactivado no recibe nuevos repartos, pero conserva su historial.
+- Notas: el donante elige el programa; los proyectos los maneja la fundación.
 
-## HU-24 · Asignar una donación a un proyecto
+## HU-24 · Repartir una donación entre proyectos
 
-**Como** administrador, **quiero** asignar o reasignar cada donación a un proyecto **para** que cada aporte tenga un destino definido.
+**Como** administrador, **quiero** repartir cada donación entre uno o varios proyectos con montos **para** decidir en qué se usa el dinero y cuánto.
 
 - Prioridad: **Must** · Estado: Pendiente
 - Criterios de aceptación:
-  - [ ] Cada donación tiene un proyecto asignado.
-  - [ ] Solo se puede asignar a un proyecto que acepte el tipo de esa donación (por ejemplo, alimentos no pueden ir a un proyecto solo en dinero).
-  - [ ] Las donaciones en dinero del MVP quedan en el proyecto por defecto "Donación monetaria".
-  - [ ] Se registra el cambio cuando se reasigna.
+  - [ ] Solo se reparten donaciones "Recibidas", entre proyectos activos de su programa.
+  - [ ] La suma repartida no puede superar el valor de la donación; lo que falte queda "Sin asignar".
+  - [ ] Cada reparto guarda proyecto, monto, administrador y fecha.
+  - [ ] Antes de guardar se pide confirmación, porque en el MVP un reparto no se modifica (HU-28).
+  - [ ] Una donación que no es en dinero (futuro) va completa a un solo proyecto que acepte su tipo.
 
 ## HU-25 · Segmentar el tablero por proyecto
 
-**Como** administrador, **quiero** ver las donaciones agrupadas por proyecto **para** saber cuánto ha recibido cada uno.
+**Como** administrador, **quiero** ver lo recibido agrupado por proyecto **para** saber cuánto tiene cada uno.
 
 - Prioridad: **Must** · Estado: Pendiente
 - Criterios de aceptación:
-  - [ ] Se muestran totales por proyecto y, dentro de cada uno, por tipo de donación.
+  - [ ] Se muestra el total repartido a cada proyecto y el total "Sin asignar".
   - [ ] Se puede filtrar el listado de donaciones por proyecto.
-  - [ ] Los totales distinguen donaciones pendientes de recibidas.
+  - [ ] Las donaciones pendientes se totalizan por programa, porque aún no se pueden repartir.
+  - [ ] Al abrir un proyecto se ve de qué donaciones viene su dinero.
