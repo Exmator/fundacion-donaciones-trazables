@@ -10,3 +10,11 @@ main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
 .nav a.active { font-weight: 600; text-decoration: underline; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #e3e7ee; text-align: left; }
+.donation { max-width: 480px; }
+.donation form { display: grid; gap: 0.9rem; }
+.field { display: grid; gap: 0.3rem; }
+.field input, .field select { padding: 0.55rem; border: 1px solid #c3cad6; border-radius: 6px; font: inherit; }
+.field__error { color: #b00020; }
+button { padding: 0.6rem 1rem; border: 0; border-radius: 6px; background: #14532d; color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.6; }
+button.secondary { background: transparent; color: #14532d; border: 1px solid #14532d; }

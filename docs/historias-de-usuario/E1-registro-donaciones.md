@@ -19,12 +19,12 @@
 
 **Como** administrador de la fundación, **quiero** que cada donación guarde los datos mínimos **para** llevar el control y emitir certificados.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] Se piden: nombre, cédula o NIT, tipo de persona (natural/jurídica), tipo de donación, cuánto y qué se donó, y correo.
-  - [ ] Los campos obligatorios se validan antes de enviar.
-  - [ ] Los datos se guardan en un almacenamiento privado, nunca on-chain.
-  - [ ] La donación nace en estado "Pendiente" (HU-22), ligada a un programa y sin reparto: su valor queda "Sin asignar" hasta que el administrador lo distribuya (HU-24).
+  - [x] Se piden: nombre, cédula o NIT, tipo de persona (natural/jurídica), tipo de donación, cuánto y qué se donó, y correo.
+  - [x] Los campos obligatorios se validan antes de enviar.
+  - [x] Los datos se guardan en un almacenamiento privado, nunca on-chain.
+  - [x] La donación nace en estado "Pendiente" (HU-22), ligada a un programa y sin reparto: su valor queda "Sin asignar" hasta que el administrador lo distribuya (HU-24).
 - Notas: el correo es necesario para HU-08. Pueden añadirse más campos según nuestras necesidades.
 
 ## HU-03 · Registrar donación en especie (alimentos)

@@ -32,7 +32,7 @@ Estados: Pendiente · En curso · Hecha.
 | ID | Título | Épica | Prioridad | Estado |
 |---|---|---|---|---|
 | HU-01 | Donar dinero vía Stellar testnet | [E1](E1-registro-donaciones.md) | Must | Pendiente |
-| HU-02 | Capturar datos obligatorios del donante | [E1](E1-registro-donaciones.md) | Must | Pendiente |
+| HU-02 | Capturar datos obligatorios del donante | [E1](E1-registro-donaciones.md) | Must | Hecha |
 | HU-03 | Registrar donación en especie | [E1](E1-registro-donaciones.md) | Should | Pendiente |
 | HU-04 | Registrar donación de objetos | [E1](E1-registro-donaciones.md) | Should | Pendiente |
 | HU-05 | Registrar donación de servicio | [E1](E1-registro-donaciones.md) | Could | Pendiente |
