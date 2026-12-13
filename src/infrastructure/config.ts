@@ -1,7 +1,10 @@
+const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
+
 export interface AppConfig {
   port: number;
   dbPath: string;
   foundationPublicKey: string;
+  networkPassphrase: string;
   horizonUrl: string;
 }
 
@@ -13,5 +16,6 @@ export function readConfig(env: Record<string, string | undefined>): AppConfig {
     dbPath: value('DB_PATH') ?? 'data/donaclaro.db',
     foundationPublicKey: value('FOUNDATION_PUBLIC_KEY') ?? value('VITE_FOUNDATION_PUBLIC_KEY') ?? '',
     horizonUrl: value('HORIZON_URL') ?? value('VITE_HORIZON_URL') ?? 'https://horizon-testnet.stellar.org',
+    networkPassphrase: TESTNET_PASSPHRASE, // el MVP solo opera en testnet
   };
 }

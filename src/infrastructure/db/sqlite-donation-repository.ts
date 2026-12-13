@@ -63,4 +63,19 @@ export class SqliteDonationRepository implements DonationRepository {
     const row = this.db.prepare('SELECT * FROM donations WHERE memo_code = ?').get(memoCode) as Row | undefined;
     return row ? toDonation(row) : null;
   }
+
+  async markReceived(id: string, txHash: string, receivedAt: string): Promise<boolean> {
+    // La condición y OR IGNORE (tx_hash único) evitan confirmar dos veces, incluso en paralelo.
+    const result = this.db
+      .prepare(
+        `UPDATE OR IGNORE donations SET status = 'RECIBIDA', tx_hash = ?, received_at = ?
+         WHERE id = ? AND status <> 'RECIBIDA'`,
+      )
+      .run(txHash, receivedAt, id);
+    return Number(result.changes) === 1;
+  }
+
+  async markRejected(id: string): Promise<void> {
+    this.db.prepare(`UPDATE donations SET status = 'RECHAZADA' WHERE id = ? AND status = 'PENDIENTE'`).run(id);
+  }
 }

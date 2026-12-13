@@ -1,12 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { ConfirmMoneyDonation } from '../application/confirm-money-donation';
 import { RegisterDonation } from '../application/register-donation';
+import { RejectDonation } from '../application/reject-donation';
 import { openDatabase } from '../infrastructure/db/database';
 import { SqliteDonationRepository } from '../infrastructure/db/sqlite-donation-repository';
 import { buildServer } from './server';
 
+const DONATION = {
+  name: 'Persona de Prueba',
+  documentId: '1000000001',
+  personType: 'NATURAL',
+  email: 'prueba@example.com',
+  amountXlm: '5',
+};
+
 function testServer() {
-  const repository = new SqliteDonationRepository(openDatabase(':memory:'));
-  return buildServer({ register: new RegisterDonation(repository, { now: () => new Date() }) });
+  const donations = new SqliteDonationRepository(openDatabase(':memory:'));
+  const chain = { getPayments: async () => [], listRecentPayments: async () => [] };
+  return buildServer({
+    register: new RegisterDonation(donations, { now: () => new Date() }),
+    confirm: new ConfirmMoneyDonation(donations, chain, `G${'F'.repeat(55)}`),
+    reject: new RejectDonation(donations),
+    donations,
+    payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },
+  });
 }
 
 describe('API', () => {
@@ -16,19 +33,10 @@ describe('API', () => {
   });
 
   it('registra una donación sin devolver datos personales', async () => {
-    const response = await testServer().inject({
-      method: 'POST',
-      url: '/api/donations',
-      payload: {
-        name: 'Persona de Prueba',
-        documentId: '1000000001',
-        personType: 'NATURAL',
-        email: 'prueba@example.com',
-        amountXlm: '5',
-      },
-    });
+    const response = await testServer().inject({ method: 'POST', url: '/api/donations', payload: DONATION });
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ status: 'PENDIENTE', amountXlm: '5' });
+    expect(response.json().payment.destination).toMatch(/^G/);
     expect(response.body).not.toContain('prueba@example.com');
     expect(response.body).not.toContain('1000000001');
   });
@@ -37,5 +45,14 @@ describe('API', () => {
     const response = await testServer().inject({ method: 'POST', url: '/api/donations', payload: {} });
     expect(response.statusCode).toBe(400);
     expect(response.json().errors.email).toBeDefined();
+  });
+
+  it('responde 422 si el pago no está en la cadena y 404 si no existe la donación', async () => {
+    const app = testServer();
+    const created = await app.inject({ method: 'POST', url: '/api/donations', payload: DONATION });
+    const confirm = (id: string) =>
+      app.inject({ method: 'POST', url: `/api/donations/${id}/confirm`, payload: { txHash: 'a'.repeat(64) } });
+    expect((await confirm(created.json().id)).statusCode).toBe(422);
+    expect((await confirm('no-existe')).statusCode).toBe(404);
   });
 });

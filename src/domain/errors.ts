@@ -5,3 +5,9 @@ export class ValidationError extends Error {
     this.name = 'ValidationError';
   }
 }
+
+export class NotFoundError extends Error {}
+/** La operación no aplica al estado actual de la donación. */
+export class ConflictError extends Error {}
+/** El pago no existe en la cadena o no coincide con la donación. */
+export class PaymentNotVerifiedError extends Error {}

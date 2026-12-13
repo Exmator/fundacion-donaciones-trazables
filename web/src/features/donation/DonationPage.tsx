@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { ApiError, registerDonation, type PublicDonation } from './api';
+import { ApiError, registerDonation, type CreatedDonation } from './api';
 import { Field } from './Field';
+import { PaymentStep } from './PaymentStep';
 import { EMPTY_FORM, normalizeForm, validateForm, type DonationForm, type FormErrors } from './validation';
 
 export function DonationPage() {
@@ -8,7 +9,7 @@ export function DonationPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
-  const [donation, setDonation] = useState<PublicDonation>();
+  const [donation, setDonation] = useState<CreatedDonation>();
 
   const bind = (name: keyof DonationForm) => ({
     name,
@@ -37,15 +38,14 @@ export function DonationPage() {
 
   if (donation) {
     return (
-      <main className="donation">
-        <h1>Donación registrada</h1>
-        <p>
-          Tu donación de <strong>{donation.amountXlm} XLM</strong> quedó pendiente de pago.
-        </p>
-        <p>
-          Código de tu donación: <code>{donation.memoCode}</code>
-        </p>
-      </main>
+      <PaymentStep
+        key={donation.id}
+        donation={donation}
+        onRestart={() => {
+          setDonation(undefined);
+          setForm(EMPTY_FORM);
+        }}
+      />
     );
   }
 

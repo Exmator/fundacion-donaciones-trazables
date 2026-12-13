@@ -9,6 +9,14 @@ export interface PublicDonation {
   txHash: string | null;
 }
 
+export interface PaymentSettings {
+  destination: string;
+  horizonUrl: string;
+  networkPassphrase: string;
+}
+
+export type CreatedDonation = PublicDonation & { payment: PaymentSettings };
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -30,4 +38,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export const registerDonation = (form: DonationForm) => post<PublicDonation>('/donations', form);
+export const registerDonation = (form: DonationForm) => post<CreatedDonation>('/donations', form);
+export const confirmDonation = (id: string, txHash: string) =>
+  post<PublicDonation>(`/donations/${id}/confirm`, { txHash });
+export const rejectDonation = (id: string) => post<PublicDonation>(`/donations/${id}/reject`, {});

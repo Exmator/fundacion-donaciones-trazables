@@ -18,3 +18,4 @@ th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #e3e7ee; text-align: l
 button { padding: 0.6rem 1rem; border: 0; border-radius: 6px; background: #14532d; color: #fff; font: inherit; cursor: pointer; }
 button:disabled { opacity: 0.6; }
 button.secondary { background: transparent; color: #14532d; border: 1px solid #14532d; }
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }

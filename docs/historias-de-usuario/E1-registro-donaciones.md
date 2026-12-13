@@ -4,15 +4,15 @@
 
 **Como** donante, **quiero** enviar dinero a la fundación desde la página **para** que mi aporte quede registrado de forma verificable.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] El formulario pide monto y permite firmar el pago con la wallet (Freighter) en Stellar testnet.
-  - [ ] El donante dona a un programa; en el MVP hay uno solo: "Donación monetaria". No elige proyectos.
-  - [ ] Tras donar se muestra el hash de la transacción y un enlace al explorador.
-  - [ ] Si el donante desiste (cancela la firma o usa "No deseo donar"), la donación queda como "Rechazada" y se muestra un mensaje claro.
-  - [ ] Si el pago falla por un error técnico, la donación sigue "Pendiente" y se puede reintentar.
-  - [ ] Una donación rechazada no suma en ningún total ni genera certificado.
-  - [ ] Si más adelante llega un pago válido con su código, pasa a "Recibida": la cadena es la prueba.
+  - [x] El formulario pide monto y permite firmar el pago con la wallet (Freighter) en Stellar testnet.
+  - [x] El donante dona a un programa; en el MVP hay uno solo: "Donación monetaria". No elige proyectos.
+  - [x] Tras donar se muestra el hash de la transacción y un enlace al explorador.
+  - [x] Si el donante desiste (cancela la firma o usa "No deseo donar"), la donación queda como "Rechazada" y se muestra un mensaje claro.
+  - [x] Si el pago falla por un error técnico, la donación sigue "Pendiente" y se puede reintentar.
+  - [x] Una donación rechazada no suma en ningún total ni genera certificado.
+  - [x] Si más adelante llega un pago válido con su código, pasa a "Recibida": la cadena es la prueba.
 - Notas: la fundación recibe donaciones en dinero (transferencias para seguridad social, salarios, servicios y arriendo), aunque no es su tipo preferido.
 
 ## HU-02 · Capturar datos obligatorios del donante

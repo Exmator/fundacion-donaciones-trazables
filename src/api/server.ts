@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { ValidationError } from '../domain/errors';
+import { ConflictError, NotFoundError, PaymentNotVerifiedError, ValidationError } from '../domain/errors';
 import { donationRoutes, type DonationUseCases } from './donation-routes';
 
 /** Arma el servidor HTTP. Las rutas reciben los casos de uso ya construidos. */
@@ -8,6 +8,9 @@ export function buildServer(useCases: DonationUseCases, options: { logger?: bool
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ValidationError) return reply.code(400).send({ errors: error.fields });
+    for (const [type, code] of [[NotFoundError, 404], [ConflictError, 409], [PaymentNotVerifiedError, 422]] as const) {
+      if (error instanceof type) return reply.code(code).send({ message: error.message });
+    }
     const status = (error as { statusCode?: number }).statusCode ?? 500;
     if (status >= 500) request.log.error(error);
     return reply.code(status).send({ message: status >= 500 ? 'Error interno' : 'Solicitud inválida' });
