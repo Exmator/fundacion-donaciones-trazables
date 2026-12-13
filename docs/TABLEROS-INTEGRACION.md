@@ -112,3 +112,20 @@ Declarar `/admin/projects/summary` antes de `/admin/projects/:id`.
 2. **Totales del privado:** los totales de donantes y proyectos suman solo donaciones `RECIBIDA`; en proyectos se muestran aparte las pendientes.
 3. **Monedas:** el dinero se muestra en XLM y, si el backend lo envía, también en COP (`valueCop`). Mientras no haya tasa definida, ese valor es referencial.
 4. **Reenviar certificado:** el botón aparece cuando el certificado ya existe o falló.
+
+## Cambios pendientes en el contrato
+
+Decisiones posteriores a esta guía. El código actual todavía **no** las cumple; el detalle está en la [arquitectura](ARQUITECTURA.md#impacto-en-el-código-actual).
+
+| Hoy | Debe quedar |
+|---|---|
+| Estados `PENDIENTE` y `RECIBIDA` | añadir `RECHAZADA` |
+| `PUT /admin/donations/:id/project` con `{ projectId }` | reparto con montos, por ejemplo `POST /admin/donations/:id/allocations` con `{ projectId, amountXlm }` |
+| Un `projectId` por donación | `programId` y una lista de repartos; lo que falte es "Sin asignar" |
+| Historial de reasignaciones | fuera del MVP (HU-28) |
+| Solo `POST .../received` | también desconfirmar y rechazar (no monetarias) |
+| Dinero en el proyecto "Donación monetaria" | "Donación monetaria" es el programa; los proyectos son los seis destinos |
+| Tres usos del dinero en el tablero público | seis proyectos con su monto repartido (HU-26) |
+
+Las decisiones "Alcance del público" y "Totales del privado" de arriba siguen vigentes. El valor en COP ya tiene fuente definida (Coinbase, ver arquitectura).
+
