@@ -59,6 +59,10 @@ Estados: Pendiente · En curso · Hecha.
 | HU-26 | Ver cuánto va a cada proyecto | [E3](E3-tablero-publico.md) | Must | Pendiente |
 | HU-27 | Configurar datos de la fundación y firmantes | [E4](E4-tablero-privado.md) | Should | Pendiente |
 | HU-28 | Reasignar o corregir un reparto | [E4](E4-tablero-privado.md) | Could | Pendiente |
+| HU-29 | Registrar gastos y pasivos | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-30 | Llevar el inventario de especie | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-31 | Registrar pagos de papás en efectivo | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-32 | Registrar propiedad, planta y equipo | [E5](E5-modulo-financiero.md) | Could | Pendiente |
 
 ## Decisiones tomadas
 
