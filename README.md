@@ -32,28 +32,36 @@ Demo de 5 minutos + 2 de preguntas.
 
 ## ¿Cuál es la lógica?
 
-El donante elige un programa (por ejemplo Educación, Salud, Nutrición) y un monto.
-Firma el pago con su wallet. El código del programa viaja en el memo de la transacción. El donante recibe un certificado de donación.
-El tablero público lee los pagos recibidos por la cuenta de la fundación en Horizon y los agrupa por programa. 
+1. El donante elige un **programa** (en el MVP, "Donación monetaria") y un monto.
+2. Firma el pago con su wallet. El código del programa viaja en el memo y el donante recibe un certificado.
+3. El administrador reparte cada donación entre los **proyectos** del programa: seguridad social, salarios, servicios y arriendo, otros costos, servicios adicionales y tangibles.
+4. El tablero público muestra el total leído de Horizon, cuánto va a cada proyecto y cuánto está sin asignar.
 
 ## Funcionalidades
 
 - Formulario de donación con programa y monto
 - Firma con la wallet del donante (Freighter)
 - Hash de la transacción y enlace al explorador tras donar
-- Tablero: total recibido, total por programa y últimas donaciones
-- Actualización en vivo del tablero
-- Sección "Sin clasificar" para pagos sin memo válido
+- Certificado de donación en PDF enviado por correo
+- Tablero público: total recibido, montos por proyecto y últimas donaciones (solo wallet acortada)
+- Tablero privado: donantes, estados, certificados y reparto por proyectos
 
 ## Programas y códigos de memo
 
-El memo de texto de Stellar admite máximo 28 bytes, por eso cada programa usa un código corto (definidos en src/programs.js):
+El memo de texto de Stellar admite máximo 28 bytes. Lleva el código del programa y un código único de la donación, sin datos personales.
 
-|Código (memo)	| Programa   |
------------------------------|
-|E
+| Código | Programa | Ejemplo de memo |
+|---|---|---|
+| `DM` | Donación monetaria | `DM-7F3K9Q2A` |
 
-Los pagos cuyo memo no coincida con ningún código se muestran como Sin clasificar.
+Los pagos cuyo memo no coincida con ningún código se muestran como "Sin clasificar".
+
+## Documentación
+
+- [Historias de usuario](docs/historias-de-usuario/README.md)
+- [Arquitectura](docs/ARQUITECTURA.md)
+- [Integración de los tableros](docs/TABLEROS-INTEGRACION.md)
+- [Pendientes por definir con la fundación](docs/PENDIENTES-FUNDACION.md)
 
 ## Equipo
 
