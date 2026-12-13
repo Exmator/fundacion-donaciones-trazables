@@ -148,7 +148,7 @@ Un suscriptor (`RecordLedgerEntry`) reacciona a cada evento y consulta la `Accou
 | `AllocationRepository` | repartos por donación y proyecto | SQLite / PostgreSQL |
 | `FoundationSettings` | datos legales y firmantes | variables de entorno |
 | `Mailer` | enviar correo con adjunto | SMTP (Nodemailer) |
-| `ExchangeRateProvider` | valor en COP (TRM) de la fecha | tasa referencial / servicio externo |
+| `ExchangeRateProvider` | valor en COP de XLM al confirmar | API pública de Coinbase, con tasa fija de respaldo |
 | `AdminAuth` | iniciar sesión y validar sesión | sesión con cookie |
 | `Clock` | hora actual (pruebas deterministas) | reloj del sistema |
 
@@ -241,15 +241,21 @@ Debe cumplir lo que pide la DIAN según `Info Stellar`:
 | Campo | Fuente |
 |---|---|
 | Nombre o razón social, cédula o NIT del donante | BD (`Donor`) |
-| Nombre, NIT y tipo de entidad (ESAL); constancia RTE | configuración de la fundación |
+| Nombre, NIT y tipo de entidad (ESAL); constancia RTE | `FoundationSettings` (HU-27) |
 | Fecha de la donación | cadena (`Processed`) |
 | Clase de bien donado y cantidad | cadena (`Operations`) y tipo de donación |
 | Valor en COP | `ExchangeRateProvider` con la fecha de la donación |
 | Manera en que se efectuó | hash de la transacción (transferencia en blockchain) |
-| Destinación | proyecto asignado |
-| Firma autorizada | configuración (imagen o espacio para firma) |
+| Destinación | programa al que se donó (el reparto a proyectos es posterior) |
+| Firmas autorizadas | representante legal y contador o revisor fiscal, desde `FoundationSettings` |
 
-En el MVP el valor en COP puede ser referencial y quedar marcado como pendiente de confirmación por el contador. La validez fiscal real se confirma con la fundación.
+### Valor en COP
+
+Para dinero, el cálculo es automático: al confirmar el pago se pide la tasa a `https://api.coinbase.com/v2/exchange-rates?currency=XLM` (campo `COP`) y se guarda con la donación, así el certificado no cambia después. Si la API falla se usa `XLM_COP_RATE` y el certificado lo marca como tasa de respaldo. Para donaciones en especie está pendiente definir quién fija el valor.
+
+### Datos que aún no tenemos
+
+El certificado incluye todos los campos legales, pero sin constancia RTE ni firmantes confirmados usa datos de prueba y la leyenda "Sin validez tributaria (testnet)". Ver [pendientes](PENDIENTES-FUNDACION.md).
 
 ## Seguridad
 
