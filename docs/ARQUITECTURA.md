@@ -145,10 +145,42 @@ Un suscriptor (`RecordLedgerEntry`) reacciona a cada evento y consulta la `Accou
 | `AccountingPolicyRegistry` | política por concepto | en memoria (catálogo) |
 | `ChainGateway` | verificar un pago, listar pagos de la fundación, seguir el stream | Horizon testnet |
 | `CertificateRenderer` | generar el PDF | librería de PDF |
-| `Mailer` | enviar correo con adjunto | SMTP |
+| `AllocationRepository` | repartos por donación y proyecto | SQLite / PostgreSQL |
+| `FoundationSettings` | datos legales y firmantes | variables de entorno |
+| `Mailer` | enviar correo con adjunto | SMTP (Nodemailer) |
 | `ExchangeRateProvider` | valor en COP (TRM) de la fecha | tasa referencial / servicio externo |
 | `AdminAuth` | iniciar sesión y validar sesión | sesión con cookie |
 | `Clock` | hora actual (pruebas deterministas) | reloj del sistema |
+
+## Cambiar de proveedor de correo o de base de datos
+
+El caso de uso `SendCertificate` solo conoce este puerto:
+
+```ts
+export interface MailMessage {
+  to: string;
+  subject: string;
+  text: string;
+  attachments: { filename: string; content: Uint8Array }[];
+}
+
+export interface Mailer {
+  send(message: MailMessage): Promise<{ ok: boolean; detail?: string }>;
+}
+```
+
+| Adaptador | Uso |
+|---|---|
+| `SmtpMailer` (Nodemailer) | demo y producción; sirve para cualquier servidor SMTP |
+| `ConsoleMailer` | desarrollo y pruebas; no envía nada |
+| Adaptador nuevo (API propia) | si la fundación usa un servicio sin SMTP |
+
+El punto de composición elige el adaptador con variables de entorno: `MAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM`.
+
+- **Demo:** `SmtpMailer` contra [Ethereal](https://ethereal.email), un SMTP de prueba gratuito que muestra cada mensaje en una vista previa y no lo entrega a buzones reales.
+- **Fundación:** si usa Google Workspace, Outlook u otro SMTP, basta cambiar las variables. Con un servicio propio se escribe un adaptador que cumpla `Mailer`, sin tocar casos de uso.
+
+La base de datos se cambia igual: los repositorios son puertos, y SQLite o PostgreSQL son adaptadores elegidos en la composición.
 
 ## Casos de uso
 
