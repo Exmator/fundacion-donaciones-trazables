@@ -53,12 +53,25 @@ web/               React
 | Entidad | Datos clave |
 |---|---|
 | `Donor` | nombre o razón social, cédula o NIT, tipo de persona (natural/jurídica), correo |
-| `Donation` | donante, tipo, valor o descripción y cantidad, proyecto, estado (`PENDIENTE`/`RECIBIDA`), `requiresCertificate`, `memoCode`, `txHash?`, fecha de recepción |
-| `Project` | nombre, descripción, tipos de donación aceptados, activo |
-| `Certificate` | donación, número, estado (`NO_GENERADO`/`GENERADO`/`ENVIADO`/`FALLIDO`), fecha |
+| `Program` | código para el memo, nombre público, activo |
+| `Project` | programa, nombre, descripción pública, tipos de donación aceptados, activo |
+| `Donation` | donante, programa, tipo, valor o descripción y cantidad, estado (`PENDIENTE`/`RECIBIDA`/`RECHAZADA`), `requiresCertificate`, `memoCode`, `txHash?`, tasa COP usada, fecha de recepción |
+| `Allocation` | donación, proyecto, monto (en stroops), administrador, fecha |
+| `Certificate` | donación, número, estado (`NO_GENERADO`/`GENERADO`/`ENVIADO`/`FALLIDO`/`ANULADO`), fecha |
 | `User` (admin) | correo, hash de contraseña |
 
-**Proyecto vs. programa:** el *proyecto* es interno y define a dónde va cada donación y qué tipos acepta. El *programa* es lo que ve el público; en el MVP hay uno solo, "Donación monetaria", que se mapea a un proyecto por defecto.
+**Programa y proyecto:** el donante dona a un *programa* (en el MVP solo "Donación monetaria"). Cada programa se organiza en *proyectos*, que gestiona el administrador. El administrador reparte cada donación recibida entre uno o varios proyectos (`Allocation`); lo que no se ha repartido queda "Sin asignar". Reglas: la suma de repartos no supera la donación, y en el MVP un reparto no se modifica.
+
+### Estados de una donación
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDIENTE: el donante registra
+    PENDIENTE --> RECIBIDA: pago verificado o confirmación del administrador
+    PENDIENTE --> RECHAZADA: el donante desiste
+    RECIBIDA --> PENDIENTE: desconfirmar (solo no monetarias)
+    RECHAZADA --> RECIBIDA: llega un pago válido con su memo
+```
 
 ### Tipos de donación (estrategia)
 
@@ -88,7 +101,7 @@ Sigue la clasificación de `Info Stellar`. Es un módulo propio del dominio: cad
 
 ### Categorías de uso del dinero (`ExpenseCategory`)
 
-Catálogo cerrado, no texto libre: seguridad social, salarios, servicios y arriendo, otros costos y variables, servicios adicionales (transporte y actividades), tangibles (propiedad, planta y equipo). Alimenta la sección "uso del dinero" del tablero público (HU-12) y el "en qué se invirtió" del tablero privado.
+Catálogo cerrado, no texto libre: seguridad social, salarios, servicios y arriendo, otros costos y variables, servicios adicionales (transporte y actividades), tangibles (propiedad, planta y equipo). Son también los seis proyectos iniciales, todos solo en dinero. Alimenta la sección "uso del dinero" del tablero público (HU-12, HU-26) y el "en qué se invirtió" del tablero privado (HU-36).
 
 ### Eventos económicos
 
