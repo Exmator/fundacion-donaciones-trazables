@@ -29,32 +29,42 @@
 
 ## HU-03 · Registrar donación en especie (alimentos)
 
-**Como** donante o administrador, **quiero** registrar una donación de alimentos **para** que quede constancia de qué y cuánto llegó.
+**Como** administrador, **quiero** registrar una donación de alimentos **para** que quede constancia de qué y cuánto llegó.
 
 - Prioridad: **Should** · Estado: Pendiente
 - Criterios de aceptación:
+  - [ ] Solo un administrador con sesión puede registrarla, desde el tablero privado.
   - [ ] Se registran los datos mínimos de HU-02 más descripción, cantidad y unidad.
+  - [ ] Nace "Pendiente" y la fundación confirma su recepción (HU-22).
   - [ ] La donación aparece en el tablero privado (HU-17).
   - [ ] No aparece en el tablero público del MVP.
-- Notas: quién la registra está en las preguntas abiertas.
+- Notas: fuera del MVP, que solo recibe dinero. Quién define su valor en COP está [pendiente](../PENDIENTES-FUNDACION.md) (P-01).
 
 ## HU-04 · Registrar donación de objetos
 
-**Como** donante o administrador, **quiero** registrar objetos donados (ropa, juguetes, etc.) **para** llevar constancia de lo recibido.
+**Como** administrador, **quiero** registrar objetos donados (ropa, juguetes, etc.) **para** llevar constancia de lo recibido.
 
 - Prioridad: **Should** · Estado: Pendiente
 - Criterios de aceptación:
-  - [ ] Se registran los datos mínimos de HU-02 más descripción y cantidad.
+  - [ ] Solo un administrador con sesión puede registrarlos.
+  - [ ] Se registran los datos mínimos de HU-02 más descripción, cantidad y estado de los objetos.
+  - [ ] Nacen "Pendientes" y la fundación confirma su recepción (HU-22).
   - [ ] La donación aparece en el tablero privado (HU-17).
+- Notas: valor en COP pendiente (P-01).
 
 ## HU-05 · Registrar donación de servicio (voluntariado)
 
-**Como** donante o administrador, **quiero** registrar un servicio donado **para** que el voluntariado quede reconocido.
+**Como** administrador, **quiero** registrar un servicio donado **para** que el voluntariado quede reconocido.
 
 - Prioridad: **Could** · Estado: Pendiente
 - Criterios de aceptación:
+  - [ ] Solo un administrador con sesión puede registrarlo.
   - [ ] Se registran los datos mínimos de HU-02 más descripción del servicio y horas.
+  - [ ] La fundación confirma que el servicio se prestó (HU-22).
   - [ ] La donación aparece en el tablero privado (HU-17).
+  - [ ] No genera asiento contable; se informa en las notas de los estados financieros.
+
+> **A futuro:** el registro de HU-03 a HU-05 se puede automatizar (por ejemplo, un formulario del donante que el administrador solo aprueba). No hace parte del MVP (P-08).
 
 ## HU-06 · Vincular la donación con la transacción vía memo
 
