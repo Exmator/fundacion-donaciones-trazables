@@ -156,36 +156,40 @@ Cada uno hace una sola cosa. Las HU Must están en negrita.
 
 | Caso de uso | HU | Notas |
 |---|---|---|
-| **`RegisterDonation`** | 02, 06 | crea la donación `PENDIENTE` y genera el `memoCode` |
+| **`RegisterDonation`** | 02, 06 | crea la donación `PENDIENTE` y genera el `memoCode` con el código del programa |
 | **`ConfirmMoneyDonation`** | 01, 22 | verifica en la cadena y pasa a `RECIBIDA` |
+| **`RejectDonation`** | 01, 22 | el donante desiste: pasa a `RECHAZADA` |
 | **`IssueCertificate`** | 07 | genera el PDF |
 | **`SendCertificate`** | 08 | envía por correo y registra el estado |
-| **`GetPublicDashboard`** | 11, 12, 13 | totales, uso del dinero y transacciones |
+| **`GetPublicDashboard`** | 11, 12, 13, 26 | total, proyectos, montos repartidos, sin asignar y transacciones |
 | **`AdminLogin`** | 16 | |
-| **`ListDonations`** | 17, 21, 22 | con proyecto, estado y estado del certificado |
+| **`ListDonations`** | 17, 21, 22 | con programa, repartos, estado y estado del certificado |
 | **`ListDonors`** | 20 | agrupa por cédula o NIT |
 | **`ManageProjects`** | 23 | |
-| **`AssignProject`** | 24 | valida `Project.accepts(type)` |
-| **`SummarizeByProject`** | 25 | totales por proyecto y tipo |
+| **`AllocateDonation`** | 24 | valida estado `RECIBIDA`, saldo disponible y `Project.accepts(type)` |
+| **`SummarizeByProject`** | 25, 26 | repartido por proyecto y sin asignar |
 | `StreamPublicTransactions` | 14 | extensión |
-| `RegisterInKindDonation` | 03, 04, 05 | extensión; genera inventario y asiento |
-| `MarkDonationReceived` | 22 | extensión; para especie, objetos y servicio |
+| `RegisterInKindDonation` | 03, 04, 05 | extensión; la registra el administrador |
+| `ConfirmReception`, `UnconfirmDonation` | 22 | extensión; para especie, objetos y servicio |
 | `ResendCertificate` | 09 | extensión |
 | `VerifyCertificate` | 10 | extensión |
 | `FilterAndExportDonations` | 18 | extensión |
 | `TransparencyReport` | 19 | extensión |
-| `RegisterExpense`, `DeliverInKind`, `RegisterParentPayment` | nuevas | extensión contable |
-| `BuildFinancialPosition`, `BuildIncomeStatement`, `BuildCashFlow` | nuevas | extensión contable |
+| `ConfigureFoundation` | 27 | extensión |
+| `ReassignAllocation` | 28 | extensión; guarda historial |
+| `RegisterExpense`, `DeliverInKind`, `RegisterParentPayment`, `RegisterAsset` | 29 a 32 | módulo financiero |
+| `BuildFinancialPosition`, `BuildIncomeStatement`, `BuildCashFlow`, `TraceDonationSpending` | 33 a 36 | módulo financiero |
 
 ## Flujo de una donación en dinero
 
-1. El donante llena sus datos y el monto. `POST /donations` crea la donación `PENDIENTE` con un `memoCode` corto.
+1. El donante elige el programa, llena sus datos y el monto. `POST /donations` crea la donación `PENDIENTE` con un `memoCode` como `DM-7F3K9Q2A` (programa + código único).
 2. El frontend arma una transacción con una operación `payment` a la cuenta de la fundación y `Memo.text(memoCode)`.
-3. Freighter firma y la app envía la transacción a Horizon. Se muestra el hash y el enlace al explorador.
+3. Freighter firma y la app envía la transacción a Horizon. Se muestra el hash y el enlace al explorador. Si el donante cancela la firma, se llama `POST /donations/:id/reject`; si hay un error técnico, sigue `PENDIENTE` y puede reintentar.
 4. El frontend llama `POST /donations/:id/confirm` con el hash.
 5. El backend **no confía en el cliente**: consulta Horizon y comprueba que la transacción existe, que el destino es la fundación, que el monto coincide y que el memo es el `memoCode`.
-6. La donación pasa a `RECIBIDA`, se publica `DonationReceived` y se registra el asiento contable.
+6. La donación pasa a `RECIBIDA`, se guarda la tasa COP, se publica `DonationReceived` y se registra el asiento contable.
 7. `IssueCertificate` genera el PDF y `SendCertificate` lo envía al correo. El estado del certificado queda registrado, incluso si el envío falla (se puede reintentar).
+8. Después, el administrador reparte la donación entre proyectos y el tablero público actualiza los montos por proyecto.
 
 Un vigilante opcional sobre el stream de Horizon sirve de respaldo si el donante cierra la página antes del paso 4.
 
@@ -193,7 +197,8 @@ Un vigilante opcional sobre el stream de Horizon sirve de respaldo si el donante
 
 - **Datos personales** (nombre, cédula o NIT, correo) viven solo en la BD privada. Nunca van en el memo ni en endpoints públicos.
 - El memo lleva únicamente el `memoCode` (máximo 28 bytes), que no revela a quién pertenece sin acceso a la BD.
-- **Tablero público:** se alimenta de la cadena (Horizon). Muestra hash, monto, fecha y wallet acortada, con enlace al explorador, en orden cronológico inverso. Así cualquiera puede verificar los datos sin confiar en nosotros.
+- **Tablero público:** se alimenta de la cadena (Horizon). Muestra hash, monto, fecha y wallet acortada, con enlace al explorador, en orden cronológico inverso. Así cualquiera puede verificar los datos sin confiar en nosotros. El donante solo se identifica por la wallet acortada.
+- **Montos por proyecto:** salen de la BD como sumas, sin datos personales. A diferencia del total, no se verifican en la cadena: son lo que declara la fundación, y la página lo dice.
 - **Tablero privado:** se alimenta de la BD y referencia el hash.
 - Todo ocurre en testnet, sin dinero real y sin datos de niños ni pacientes.
 
