@@ -1,0 +1,12 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1b2430;
+  background: #f7f8fa;
+}
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+.nav { display: flex; gap: 1.25rem; align-items: center; padding: 0.9rem 1.5rem; background: #fff; border-bottom: 1px solid #e3e7ee; }
+.nav a { color: inherit; text-decoration: none; }
+.nav a.active { font-weight: 600; text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #e3e7ee; text-align: left; }
