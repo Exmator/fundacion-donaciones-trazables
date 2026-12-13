@@ -113,3 +113,26 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
   - [ ] Se puede filtrar el listado de donaciones por proyecto.
   - [ ] Las donaciones pendientes se totalizan por programa, porque aún no se pueden repartir.
   - [ ] Al abrir un proyecto se ve de qué donaciones viene su dinero.
+
+## HU-27 · Configurar datos de la fundación y firmantes
+
+**Como** administrador, **quiero** cambiar los datos legales de la fundación y quiénes firman **para** que los certificados sigan siendo válidos si cambian.
+
+- Prioridad: **Should** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Se editan nombre, NIT, tipo de entidad y constancia del Régimen Tributario Especial.
+  - [ ] Se pueden cambiar, añadir o quitar firmantes (representante legal, contador o revisor fiscal).
+  - [ ] Los certificados nuevos usan la configuración vigente; los ya emitidos no cambian.
+- Notas: en el MVP estos datos salen de la configuración del servidor; la pantalla para editarlos es esta HU. Ver [pendientes](../PENDIENTES-FUNDACION.md) P-02 y P-03.
+
+## HU-28 · Reasignar o corregir un reparto
+
+**Como** administrador, **quiero** corregir un reparto ya guardado **para** arreglar errores o cambiar el destino de un dinero no gastado.
+
+- Prioridad: **Could** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Se puede mover un monto de un proyecto a otro proyecto activo del mismo programa.
+  - [ ] Se conserva el historial: valor anterior, valor nuevo, administrador, fecha y motivo.
+  - [ ] No se puede reasignar dinero que ya figure como gastado (HU-29).
+- Notas: fuera del MVP; la política la debe confirmar la fundación (P-09).
+
