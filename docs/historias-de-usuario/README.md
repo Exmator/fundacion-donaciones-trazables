@@ -63,6 +63,10 @@ Estados: Pendiente · En curso · Hecha.
 | HU-30 | Llevar el inventario de especie | [E5](E5-modulo-financiero.md) | Could | Pendiente |
 | HU-31 | Registrar pagos de papás en efectivo | [E5](E5-modulo-financiero.md) | Could | Pendiente |
 | HU-32 | Registrar propiedad, planta y equipo | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-33 | Ver el estado de situación financiera | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-34 | Ver el estado de resultados | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-35 | Ver el flujo de efectivo | [E5](E5-modulo-financiero.md) | Could | Pendiente |
+| HU-36 | Ver en qué se invirtió cada donación | [E5](E5-modulo-financiero.md) | Could | Pendiente |
 
 ## Decisiones tomadas
 

@@ -40,3 +40,44 @@ Parte del proyecto, **fuera del MVP**. Sigue las clasificaciones y tratamientos 
   - [ ] Cada bien guarda descripción, valor, fecha de adquisición y vida útil.
   - [ ] Una compra cuenta como inversión en el flujo de efectivo, no como gasto.
   - [ ] La depreciación del periodo aparece en resultados.
+
+## HU-33 · Ver el estado de situación financiera
+
+**Como** administrador, **quiero** ver activos, pasivos y patrimonio **para** conocer la posición de la fundación.
+
+- Prioridad: **Could** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Muestra activos tangibles y no tangibles, total de activos, pasivos y patrimonio.
+  - [ ] Se calcula a una fecha elegida, a partir de los asientos.
+  - [ ] Activos = pasivos + patrimonio.
+
+## HU-34 · Ver el estado de resultados
+
+**Como** administrador, **quiero** ver ingresos y gastos de un periodo **para** saber si hubo excedente o déficit.
+
+- Prioridad: **Could** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Separa ingresos por donaciones (dinero y especie) de ingresos por pagos de papás.
+  - [ ] Muestra gastos, costos, depreciación y el excedente o déficit.
+  - [ ] El voluntariado no suma valores: aparece en una nota.
+
+## HU-35 · Ver el flujo de efectivo
+
+**Como** administrador, **quiero** ver cómo se movió el efectivo **para** planear los pagos.
+
+- Prioridad: **Could** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Saldo inicial + entradas de donaciones + entradas de pagos − pagos y costos − compra de propiedad, planta y equipo = saldo final.
+  - [ ] Las donaciones en especie no aparecen.
+  - [ ] Se puede exportar junto con los otros dos estados.
+
+## HU-36 · Ver en qué se invirtió cada donación
+
+**Como** administrador, **quiero** ver los gastos pagados con cada donación **para** demostrar su destino real.
+
+- Prioridad: **Could** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Cada gasto se vincula a uno o varios repartos (HU-24).
+  - [ ] Al abrir una donación se ve: repartido, gastado y saldo por proyecto.
+  - [ ] Figura en el listado privado junto con monto, certificado y proyectos.
+
