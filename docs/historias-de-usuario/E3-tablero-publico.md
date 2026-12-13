@@ -18,9 +18,10 @@ Exigido por el programa del hackathon. Inspirado en plataformas de crowdfunding 
 
 - Prioridad: **Must** · Estado: Pendiente
 - Criterios de aceptación:
-  - [ ] Se listan los usos: seguridad social, salarios, servicios y arriendo.
+  - [ ] Se listan los proyectos activos: seguridad social, salarios, servicios y arriendo, otros costos y variables, servicios adicionales (transporte y actividades) y tangibles.
+  - [ ] El título y la descripción pública de cada uno los define el administrador (HU-23).
   - [ ] La descripción es clara y entendible sin conocimientos técnicos.
-- Notas: quién edita este contenido está en las preguntas abiertas.
+- Notas: los administradores deciden a qué proyectos va el dinero y cuánto (HU-24); los montos se ven en HU-26.
 
 ## HU-13 · Ver transacciones estilo blockchain
 
@@ -28,7 +29,7 @@ Exigido por el programa del hackathon. Inspirado en plataformas de crowdfunding 
 
 - Prioridad: **Must** · Estado: Pendiente
 - Criterios de aceptación:
-  - [ ] Cada transacción muestra hash, monto, fecha y un identificador anónimo (wallet acortada).
+  - [ ] Cada transacción muestra hash, monto, fecha y como único identificador del donante la wallet acortada (sin alias).
   - [ ] Cada transacción enlaza al explorador de Stellar.
   - [ ] **No** se muestra ningún dato personal (nombre, cédula, correo).
   - [ ] El orden es cronológico, de la más reciente a la más antigua.
@@ -51,3 +52,15 @@ Exigido por el programa del hackathon. Inspirado en plataformas de crowdfunding 
 - Criterios de aceptación:
   - [ ] El modelo de datos permite más de un programa (dinero, especie, ropa, etc.).
   - [ ] En el MVP solo se muestra "Donación monetaria" en la interfaz.
+
+## HU-26 · Ver cuánto va a cada proyecto
+
+**Como** donante, **quiero** ver cuánto del dinero recibido va a cada proyecto **para** saber en qué termina mi aporte.
+
+- Prioridad: **Must** · Estado: Pendiente
+- Criterios de aceptación:
+  - [ ] Se muestra el monto repartido a cada proyecto y el monto "Sin asignar".
+  - [ ] La suma de los proyectos más "Sin asignar" coincide con el total recibido por el programa.
+  - [ ] Solo se publican montos agregados, sin datos personales.
+  - [ ] Se aclara que el total se verifica en la cadena y que el reparto lo declara la fundación.
+- Notas: depende de HU-24.
