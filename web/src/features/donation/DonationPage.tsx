@@ -67,7 +67,7 @@ export function DonationPage() {
         <Field label="Cédula o NIT" error={errors.documentId}>
           <input {...bind('documentId')} inputMode="numeric" />
         </Field>
-        <Field label="Correo (allí llega el certificado)" error={errors.email}>
+        <Field label="Correo (para tu certificado)" error={errors.email}>
           <input {...bind('email')} type="email" autoComplete="email" />
         </Field>
         <Field label="Tipo de donación">

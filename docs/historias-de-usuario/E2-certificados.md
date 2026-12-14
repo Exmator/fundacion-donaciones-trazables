@@ -34,10 +34,10 @@
 
 **Como** donante o administrador, **quiero** descargar o reenviar un certificado **para** recuperarlo si no llegó.
 
-- Prioridad: **Should** · Estado: Pendiente
+- Prioridad: **Should** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] Desde la confirmación de la donación se puede descargar el PDF.
-  - [ ] El administrador puede reenviarlo desde el tablero privado.
+  - [x] Desde la confirmación de la donación se puede descargar el PDF.
+  - [x] El administrador puede reenviarlo desde el tablero privado.
 
 ## HU-10 · Verificar autenticidad del certificado
 

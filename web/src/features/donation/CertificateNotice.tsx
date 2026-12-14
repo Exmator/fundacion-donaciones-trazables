@@ -35,13 +35,21 @@ export function CertificateNotice({ donationId }: { donationId: string }) {
     setRetrying(false);
   }
 
+  // En cuanto tiene número, el PDF ya existe y se puede bajar (HU-09).
+  const download = certificate?.number && (
+    <a href={`/api/donations/${donationId}/certificate`} download>Descargar certificado</a>
+  );
   if (certificate?.status === 'ENVIADO') {
-    return <p role="status">Certificado {certificate.number} enviado a tu correo.</p>;
+    return (
+      <p role="status">
+        Tu certificado {certificate.number} está listo. {download}
+      </p>
+    );
   }
   if (certificate?.status === 'FALLIDO') {
     return (
       <p role="alert">
-        No pudimos enviar el certificado {certificate.number} a tu correo.{' '}
+        No pudimos enviar el certificado {certificate.number} a tu correo. {download}{' '}
         <button type="button" className="secondary" disabled={retrying} onClick={retry}>
           {retrying ? 'Enviando…' : 'Reintentar envío'}
         </button>
@@ -49,5 +57,9 @@ export function CertificateNotice({ donationId }: { donationId: string }) {
     );
   }
   if (gaveUp) return <p role="status">Tu certificado está tardando; te llegará al correo en cuanto sea posible.</p>;
-  return <p role="status">{certificate ? 'Enviando tu certificado…' : 'Generando tu certificado…'}</p>;
+  return (
+    <p role="status">
+      {certificate ? 'Enviando tu certificado…' : 'Generando tu certificado…'} {download}
+    </p>
+  );
 }

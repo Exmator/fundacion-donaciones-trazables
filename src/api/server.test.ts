@@ -21,7 +21,7 @@ const DONATION = {
   amountXlm: '5',
 };
 
-function testServer() {
+function testServer(pdf: Uint8Array | null = null) {
   const db = openDatabase(':memory:');
   const donations = new SqliteDonationRepository(db);
   const chain = { getPayments: async () => [], listRecentPayments: async () => [] };
@@ -39,7 +39,10 @@ function testServer() {
       projects: new ManageProjects(new SqliteAdminReadModel(db), new SqliteProjectRepository(db)),
       sendCertificate: { execute: async () => ({ number: '', status: 'ENVIADO' as const }) },
     },
-    certificates: { findByDonationId: async () => null },
+    certificates: {
+      findByDonationId: async () => (pdf ? { number: 'DC-2026-000001', status: 'ENVIADO' as const } : null),
+      findPdf: async () => pdf,
+    },
     payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },
   });
 }
@@ -57,6 +60,15 @@ describe('API', () => {
     expect(response.json().payment.destination).toMatch(/^G/);
     expect(response.body).not.toContain('prueba@example.com');
     expect(response.body).not.toContain('1000000001');
+  });
+
+  it('entrega el certificado en PDF solo cuando ya existe', async () => {
+    const url = '/api/donations/una-donacion/certificate';
+    expect((await testServer().inject({ method: 'GET', url })).statusCode).toBe(404);
+    const response = await testServer(new TextEncoder().encode('%PDF-prueba')).inject({ method: 'GET', url });
+    expect(response.headers['content-type']).toBe('application/pdf');
+    expect(response.headers['content-disposition']).toContain('certificado-DC-2026-000001.pdf');
+    expect(response.body).toBe('%PDF-prueba');
   });
 
   it('responde 400 con los errores por campo', async () => {

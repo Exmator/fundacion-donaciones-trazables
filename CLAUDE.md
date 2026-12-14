@@ -46,7 +46,7 @@ Las HU cubren más que el reto (certificados, correo, contabilidad). Priorizar e
 
 **Backend (`src/`):** puertos y adaptadores, `domain/` → `application/` (un caso de uso por acción) → `infrastructure/` y `api/`, compuestos solo en `src/main.ts`. SQLite usa `node:sqlite`; el esquema son migraciones que solo se agregan (`infrastructure/db/database.ts`). Un vigilante cada 15 s confirma pagos desde Horizon y reintenta certificados sin generar o sin enviar. El backend importa los formatos de `web/src/features/dashboards/shared/format` (el Dockerfile copia esa carpeta).
 
-Las rutas `/api/donations` no tienen sesión: el UUID de la donación es la llave y ninguna respuesta incluye datos personales. `/api/public` tampoco. `/api/admin` exige sesión (cookie `HttpOnly`, un administrador definido por `ADMIN_EMAIL` y `ADMIN_PASSWORD`, sesiones en memoria).
+Las rutas `/api/donations` no tienen sesión: el UUID de la donación es la llave y sus respuestas no incluyen datos personales, salvo el PDF de `GET /api/donations/:id/certificate` (lo descarga el donante; el identificador no se publica). `/api/public` tampoco los incluye. `/api/admin` exige sesión (cookie `HttpOnly`, un administrador definido por `ADMIN_EMAIL` y `ADMIN_PASSWORD`, sesiones en memoria).
 
 El backend reutiliza las reglas puras de los tableros solo a través de `src/domain/admin-rules.ts`. Los repartos no se modifican ni se borran; un proyecto con dinero asignado no se desactiva.
 
