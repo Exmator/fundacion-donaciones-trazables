@@ -1,10 +1,10 @@
 export const DONATION_TYPES = ['DINERO', 'ESPECIE', 'OBJETOS', 'SERVICIO'] as const;
 export type DonationTypeDto = (typeof DONATION_TYPES)[number];
 
-export const DONATION_STATUSES = ['PENDIENTE', 'RECIBIDA'] as const;
+export const DONATION_STATUSES = ['PENDIENTE', 'RECIBIDA', 'RECHAZADA'] as const;
 export type DonationStatusDto = (typeof DONATION_STATUSES)[number];
 
-export const CERTIFICATE_STATUSES = ['NO_GENERADO', 'GENERADO', 'ENVIADO', 'FALLIDO'] as const;
+export const CERTIFICATE_STATUSES = ['NO_GENERADO', 'GENERADO', 'ENVIADO', 'FALLIDO', 'ANULADO'] as const;
 export type CertificateStatusDto = (typeof CERTIFICATE_STATUSES)[number];
 
 export const PERSON_TYPES = ['NATURAL', 'JURIDICA'] as const;
@@ -15,6 +15,20 @@ export interface DonorIdentityDto {
   documentId: string; // cédula o NIT
   name: string; // nombre o razón social
   personType: PersonTypeDto;
+}
+
+/** Parte de una donación repartida a un proyecto. En el MVP un reparto no se modifica. */
+export interface AllocationDto {
+  projectId: string;
+  projectName: string;
+  amountXlm: string;
+  allocatedBy: string; // correo del administrador
+  allocatedAt: string; // ISO 8601
+}
+
+export interface AllocationInputDto {
+  projectId: string;
+  amountXlm: string;
 }
 
 /** Una donación de cualquier tipo, con los datos completos que ve el administrador (HU-17). */
