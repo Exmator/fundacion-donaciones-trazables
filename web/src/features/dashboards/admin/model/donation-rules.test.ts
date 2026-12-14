@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seedDonations, seedProjects } from '../adapters/mock-admin-seed';
 import {
-  assignableProjects, canAssignToProject, canMarkReceived, canResendCertificate,
-  filterDonations, validateProjectInput,
+  assignableProjects, canAssignToProject, canMarkReceived, canReject, canResendCertificate,
+  canUnconfirm, filterDonations, validateAllocation, validateProjectInput,
 } from './donation-rules';
 
 const donations = seedDonations();
@@ -37,6 +37,39 @@ describe('reglas de donaciones', () => {
     expect(filterDonations(donations, { status: 'PENDIENTE' }).map((d) => d.id)).toEqual(['d-003', 'd-004', 'd-007']);
     expect(filterDonations(donations, { certificateStatus: 'FALLIDO' }).map((d) => d.id)).toEqual(['d-005']);
     expect(filterDonations(donations, { projectId: 'p-comedor', status: 'RECIBIDA' }).map((d) => d.id)).toEqual(['d-005']);
+  });
+
+  it('solo se desconfirman o rechazan donaciones no monetarias', () => {
+    expect(canUnconfirm(byId('d-005'))).toBe(true);
+    expect(canUnconfirm(byId('d-001'))).toBe(false); // dinero
+    expect(canReject(byId('d-004'))).toBe(true);
+    expect(canReject(byId('d-003'))).toBe(false); // dinero
+    expect(canReject(byId('d-005'))).toBe(false); // ya recibida
+  });
+
+  it('un certificado anulado no se reenvía', () => {
+    expect(canResendCertificate({ ...byId('d-005'), certificateStatus: 'ANULADO' })).toBe(false);
+  });
+
+  it('filtra las recibidas con saldo sin asignar', () => {
+    expect(filterDonations(donations, { unassigned: true }).map((d) => d.id)).toEqual(['d-002', 'd-008']);
+  });
+
+  it('valida el monto y el destino de un reparto', () => {
+    const dinero = projects.find((p) => p.id === 'p-dinero')!;
+    expect(validateAllocation(byId('d-002'), dinero, '700.5')).toEqual([]);
+    expect(validateAllocation(byId('d-002'), dinero, '700.6')).toEqual(['El monto supera lo que falta por repartir']);
+    expect(validateAllocation(byId('d-002'), dinero, '0')).toHaveLength(1);
+    expect(validateAllocation(byId('d-002'), dinero, 'abc')).toHaveLength(1);
+    expect(validateAllocation(byId('d-003'), dinero, '10')).toContain('Solo se reparten donaciones recibidas');
+    expect(validateAllocation(byId('d-004'), dinero, '10').length).toBeGreaterThan(1);
+  });
+
+  it('un proyecto desactivado no recibe repartos', () => {
+    const antiguo = projects.find((p) => p.id === 'p-antiguo')!;
+    expect(validateAllocation(byId('d-002'), antiguo, '10')).toContain(
+      'El proyecto está desactivado o no acepta este tipo de donación',
+    );
   });
 
   it('valida el formulario de proyecto', () => {
