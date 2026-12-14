@@ -135,3 +135,6 @@ Los pagos cuyo memo no coincida con ningún código se muestran como "Sin clasif
 ## Enlaces
 
 - Evento: https://www.thebafnetwork.com/hackathons/co/raiz
+
+## Pitch demo
+https://www.youtube.com/watch?v=fFUCY9MMJcg 
