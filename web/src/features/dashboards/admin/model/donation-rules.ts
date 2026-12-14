@@ -64,7 +64,7 @@ export function filterDonations(donations: AdminDonationDto[], query: DonationQu
     (d) =>
       (!query.status || d.status === query.status) &&
       (!query.certificateStatus || d.certificateStatus === query.certificateStatus) &&
-      (!query.projectId || d.projectId === query.projectId) &&
+      (!query.projectId || d.allocations.some((a) => a.projectId === query.projectId)) &&
       (!query.type || d.type === query.type) &&
       (!query.unassigned || unassignedXlm(d) !== '0'),
   );

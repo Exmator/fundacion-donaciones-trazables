@@ -33,10 +33,12 @@ describe('reglas de donaciones', () => {
     expect(canResendCertificate(byId('d-004'))).toBe(false);
   });
 
-  it('filtra por estado, certificado y proyecto', () => {
+  it('filtra por estado, certificado y proyecto repartido', () => {
     expect(filterDonations(donations, { status: 'PENDIENTE' }).map((d) => d.id)).toEqual(['d-003', 'd-004', 'd-007']);
     expect(filterDonations(donations, { certificateStatus: 'FALLIDO' }).map((d) => d.id)).toEqual(['d-005']);
-    expect(filterDonations(donations, { projectId: 'p-comedor', status: 'RECIBIDA' }).map((d) => d.id)).toEqual(['d-005']);
+    expect(filterDonations(donations, { projectId: 'salarios' }).map((d) => d.id)).toEqual(['d-001']);
+    expect(filterDonations(donations, { projectId: 'salarios', status: 'PENDIENTE' })).toEqual([]);
+    expect(filterDonations(donations, { status: 'RECHAZADA' }).map((d) => d.id)).toEqual(['d-009']);
   });
 
   it('solo se desconfirman o rechazan donaciones no monetarias', () => {

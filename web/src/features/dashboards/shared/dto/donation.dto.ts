@@ -44,8 +44,6 @@ export interface AdminDonationDto {
   programId: string;
   programName: string;
   allocations: AllocationDto[]; // lo que falte por repartir es "Sin asignar"
-  projectId: string;
-  projectName: string;
   status: DonationStatusDto;
   certificateStatus: CertificateStatusDto;
   createdAt: string; // ISO 8601

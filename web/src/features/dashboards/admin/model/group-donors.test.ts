@@ -7,7 +7,7 @@ describe('groupDonors', () => {
     expect(normalizeDocumentId('1.000.000.001')).toBe('1000000001');
     const donors = groupDonors(seedDonations());
     const laura = donors.find((d) => d.name === 'Laura Ficticia');
-    expect(laura).toMatchObject({ documentId: '1000000001', donationsCount: 2 });
+    expect(laura).toMatchObject({ documentId: '1000000001', donationsCount: 3 });
   });
 
   it('los totales cuentan solo donaciones recibidas', () => {
@@ -17,6 +17,6 @@ describe('groupDonors', () => {
   });
 
   it('devuelve las donaciones individuales de un donante', () => {
-    expect(donationsOfDonor(seedDonations(), '1000000001').map((d) => d.id)).toEqual(['d-001', 'd-003']);
+    expect(donationsOfDonor(seedDonations(), '1000000001').map((d) => d.id)).toEqual(['d-001', 'd-003', 'd-009']);
   });
 });
