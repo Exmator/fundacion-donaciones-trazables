@@ -47,8 +47,8 @@ export function useProjects() {
   return { ...list, errors, save, setActive };
 }
 
-/** HU-25: totales por proyecto y tipo, pendientes vs recibidas. */
+/** HU-25 y HU-26: repartido por proyecto y tipo, más lo que falta repartir y lo pendiente. */
 export function useProjectSummaries() {
   const { projects } = useAdminApis();
-  return useAsync(() => projects.summarize(), [projects]);
+  return useAsync(() => projects.summarizeAllocations(), [projects]);
 }

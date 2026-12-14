@@ -16,31 +16,43 @@ function bucketLabel(b: AmountBucketDto): string {
   return parts.join(' · ');
 }
 
-/** HU-25: totales por proyecto y por tipo, distinguiendo pendientes de recibidas. */
+/** HU-25: lo repartido a cada proyecto (por tipo), lo recibido sin asignar y lo pendiente. */
 export function ProjectSummaryTable({ render }: ProjectSummaryTableProps) {
   const vm = useProjectSummaries();
+  const summary = vm.data;
   return (
-    <AsyncView status={vm.status} hasData={!!vm.data} onRetry={vm.reload}>
+    <AsyncView status={vm.status} hasData={!!summary} onRetry={vm.reload}>
       {render ? (
         render(vm)
       ) : (
-        <section className="project-summary" aria-label="Totales por proyecto">
-          <h2>Totales por proyecto</h2>
-          {vm.data?.map((p) => (
-            <article key={p.projectId} className="project-summary__item">
-              <h3>{p.projectName}</h3>
-              <p>Recibidas: {bucketLabel(p.received)}</p>
-              <p>Pendientes: {bucketLabel(p.pending)}</p>
-              <ul>
-                {p.byType.map((t) => (
-                  <li key={t.type}>
-                    {DONATION_TYPE_LABEL[t.type]} — recibidas: {bucketLabel(t.received)}; pendientes: {bucketLabel(t.pending)}
-                  </li>
-                ))}
-              </ul>
+        summary && (
+          <section className="project-summary" aria-label="Totales por proyecto">
+            <h2>Totales por proyecto</h2>
+            {summary.projects.map((p) => (
+              <article key={p.projectId} className="project-summary__item">
+                <h3>{p.projectName}</h3>
+                <p>Repartido: {bucketLabel(p.total)}</p>
+                <ul>
+                  {p.byType.map((t) => (
+                    <li key={t.type}>
+                      {DONATION_TYPE_LABEL[t.type]}: {bucketLabel(t.total)}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+            <article className="project-summary__unassigned">
+              <h3>Sin asignar</h3>
+              <p>{bucketLabel(summary.unassigned)}</p>
+              <small>Recibidas que aún no se reparten a un proyecto.</small>
             </article>
-          ))}
-        </section>
+            <article className="project-summary__pending">
+              <h3>Pendientes</h3>
+              <p>{bucketLabel(summary.pending)}</p>
+              <small>Todavía no recibidas: no se pueden repartir.</small>
+            </article>
+          </section>
+        )
       )}
     </AsyncView>
   );
