@@ -6,8 +6,9 @@ RUN npm ci --omit=dev
 COPY tsconfig.json ./
 COPY src ./src
 COPY scripts ./scripts
-# El backend reutiliza los formatos de montos de la web.
-COPY web/src/features/dashboards/shared/format ./web/src/features/dashboards/shared/format
+# El backend reutiliza formatos, contratos y reglas de los tableros.
+COPY web/src/features/dashboards/shared ./web/src/features/dashboards/shared
+COPY web/src/features/dashboards/admin/model ./web/src/features/dashboards/admin/model
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 3000

@@ -40,6 +40,31 @@ const MIGRATIONS: string[] = [
   `ALTER TABLE certificates ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
    ALTER TABLE certificates ADD COLUMN sent_at TEXT;
    ALTER TABLE certificates ADD COLUMN send_error TEXT`,
+  // HU-23 y HU-24: proyectos del programa (con los seis iniciales) y repartos.
+  `CREATE TABLE projects (
+     id TEXT PRIMARY KEY,
+     program_id TEXT NOT NULL,
+     name TEXT NOT NULL,
+     description TEXT NOT NULL,
+     accepted_types TEXT NOT NULL,
+     active INTEGER NOT NULL DEFAULT 1
+   );
+   INSERT INTO projects (id, program_id, name, description, accepted_types) VALUES
+     ('seguridad-social', 'DM', 'Seguridad social', 'Aportes a salud, pensión y riesgos laborales de las personas que trabajan en la fundación.', 'DINERO'),
+     ('salarios', 'DM', 'Salarios', 'Pago puntual del equipo que atiende los programas todos los días.', 'DINERO'),
+     ('servicios-arriendo', 'DM', 'Servicios y arriendo', 'Luz, agua, internet y el arriendo del lugar donde funciona la fundación.', 'DINERO'),
+     ('otros-costos', 'DM', 'Otros costos y variables', 'Gastos del día a día que cambian cada mes, como papelería, aseo y mantenimiento.', 'DINERO'),
+     ('servicios-adicionales', 'DM', 'Servicios adicionales (transporte y actividades)', 'Transporte y actividades para las familias, como salidas y talleres.', 'DINERO'),
+     ('tangibles', 'DM', 'Tangibles (propiedad, planta y equipo)', 'Compra de bienes duraderos, como muebles, equipos y adecuaciones.', 'DINERO');
+   CREATE TABLE allocations (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     donation_id TEXT NOT NULL REFERENCES donations (id),
+     project_id TEXT NOT NULL REFERENCES projects (id),
+     amount_xlm TEXT NOT NULL,
+     allocated_by TEXT NOT NULL,
+     allocated_at TEXT NOT NULL
+   );
+   CREATE INDEX allocations_donation ON allocations (donation_id)`,
 ];
 
 export function openDatabase(path: string): DatabaseSync {

@@ -1,9 +1,13 @@
 import Fastify from 'fastify';
+import type { GetPublicProjects } from '../application/get-public-projects';
 import { ConflictError, NotFoundError, PaymentNotVerifiedError, ValidationError } from '../domain/errors';
 import { donationRoutes, type DonationUseCases } from './donation-routes';
+import { publicRoutes } from './public-routes';
 
 /** Arma el servidor HTTP. Las rutas reciben los casos de uso ya construidos. */
-export function buildServer(useCases: DonationUseCases, options: { logger?: boolean } = {}) {
+export type ServerUseCases = DonationUseCases & { publicProjects: GetPublicProjects };
+
+export function buildServer(useCases: ServerUseCases, options: { logger?: boolean } = {}) {
   const app = Fastify({ logger: options.logger ?? false, bodyLimit: 16 * 1024 });
 
   app.setErrorHandler((error, request, reply) => {
@@ -18,5 +22,6 @@ export function buildServer(useCases: DonationUseCases, options: { logger?: bool
 
   app.get('/api/health', async () => ({ ok: true }));
   donationRoutes(app, useCases);
+  publicRoutes(app, useCases);
   return app;
 }

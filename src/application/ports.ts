@@ -1,3 +1,4 @@
+import type { AdminDonationDto, ProjectDto } from '../domain/admin-rules';
 import type { Certificate, CertificateContent, CertificateStatus, Valuation } from '../domain/certificate';
 import type { Donation } from '../domain/donation';
 import type { ChainPayment } from '../domain/payment';
@@ -62,4 +63,9 @@ export interface CertificateDeliveryRepository {
   saveDelivery(donationId: string, result: { ok: boolean; detail?: string }, at: string): Promise<void>;
   /** Generados o fallidos que aún tienen intentos automáticos. */
   listUnsentDonationIds(maxAttempts: number): Promise<string[]>;
+}
+
+export interface AdminReadModel {
+  listProjects(): Promise<ProjectDto[]>;
+  listDonations(): Promise<AdminDonationDto[]>;
 }

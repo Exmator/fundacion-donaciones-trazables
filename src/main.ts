@@ -1,6 +1,7 @@
 // Punto de composición: aquí se crean los adaptadores y se inyectan a los casos de uso.
 import { buildServer } from './api/server';
 import { ConfirmMoneyDonation } from './application/confirm-money-donation';
+import { GetPublicProjects } from './application/get-public-projects';
 import { IssueCertificate } from './application/issue-certificate';
 import { ReconcilePayments } from './application/reconcile-payments';
 import { RegisterDonation } from './application/register-donation';
@@ -9,6 +10,7 @@ import { SendCertificate } from './application/send-certificate';
 import { CoinbaseRateProvider } from './infrastructure/coinbase-rate';
 import { readConfig } from './infrastructure/config';
 import { openDatabase } from './infrastructure/db/database';
+import { SqliteAdminReadModel } from './infrastructure/db/sqlite-admin-read-model';
 import { SqliteCertificateRepository } from './infrastructure/db/sqlite-certificate-repository';
 import { SqliteDonationRepository } from './infrastructure/db/sqlite-donation-repository';
 import { readFoundationSettings } from './infrastructure/foundation-settings';
@@ -60,6 +62,7 @@ const app = buildServer(
     reject: new RejectDonation(donations),
     sendCertificate,
     donations,
+    publicProjects: new GetPublicProjects(new SqliteAdminReadModel(db)),
     certificates,
     payment: {
       destination: config.foundationPublicKey,

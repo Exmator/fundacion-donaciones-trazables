@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ConfirmMoneyDonation } from '../application/confirm-money-donation';
+import { GetPublicProjects } from '../application/get-public-projects';
 import { RegisterDonation } from '../application/register-donation';
 import { RejectDonation } from '../application/reject-donation';
 import { openDatabase } from '../infrastructure/db/database';
+import { SqliteAdminReadModel } from '../infrastructure/db/sqlite-admin-read-model';
 import { SqliteDonationRepository } from '../infrastructure/db/sqlite-donation-repository';
 import { buildServer } from './server';
 
@@ -15,7 +17,8 @@ const DONATION = {
 };
 
 function testServer() {
-  const donations = new SqliteDonationRepository(openDatabase(':memory:'));
+  const db = openDatabase(':memory:');
+  const donations = new SqliteDonationRepository(db);
   const chain = { getPayments: async () => [], listRecentPayments: async () => [] };
   return buildServer({
     register: new RegisterDonation(donations, { now: () => new Date() }),
@@ -23,6 +26,7 @@ function testServer() {
     reject: new RejectDonation(donations),
     sendCertificate: { execute: async () => ({ number: 'DC-2026-000001', status: 'ENVIADO' as const }) },
     donations,
+    publicProjects: new GetPublicProjects(new SqliteAdminReadModel(db)),
     certificates: { findByDonationId: async () => null },
     payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },
   });
