@@ -40,6 +40,34 @@ describe('mock del administrador', () => {
     expect((await api.donations.resendCertificate('d-005')).certificateStatus).toBe('ENVIADO');
   });
 
+  it('reparte una donación recibida y descuenta el saldo', async () => {
+    const api = await signedIn();
+    const after = await api.donations.allocate('d-008', { projectId: 'p-dinero', amountXlm: '10' });
+    expect(after.allocations).toHaveLength(1);
+    await expect(api.donations.allocate('d-008', { projectId: 'p-dinero', amountXlm: '25' })).rejects.toThrow(/supera/);
+    await api.donations.allocate('d-008', { projectId: 'p-dinero', amountXlm: '20' });
+    expect((await api.donations.list({ unassigned: true })).map((d) => d.id)).toEqual(['d-002']);
+  });
+
+  it('no reparte donaciones pendientes', async () => {
+    const api = await signedIn();
+    await expect(api.donations.allocate('d-003', { projectId: 'p-dinero', amountXlm: '5' })).rejects.toThrow(/recibidas/);
+  });
+
+  it('desconfirma y rechaza solo donaciones no monetarias', async () => {
+    const api = await signedIn();
+    expect(await api.donations.unconfirm('d-005')).toMatchObject({ status: 'PENDIENTE', receivedAt: null, certificateStatus: 'ANULADO' });
+    expect((await api.donations.reject('d-004')).status).toBe('RECHAZADA');
+    await expect(api.donations.reject('d-003')).rejects.toThrow();
+    await expect(api.donations.unconfirm('d-001')).rejects.toThrow();
+  });
+
+  it('resume lo repartido, lo que falta y lo pendiente', async () => {
+    const summary = await (await signedIn()).projects.summarizeAllocations();
+    expect(summary.unassigned.count).toBe(2);
+    expect(summary.pending.count).toBe(3);
+  });
+
   it('crea y desactiva proyectos', async () => {
     const api = await signedIn();
     const created = await api.projects.save({ name: 'Huerta', description: 'Verduras', acceptedTypes: ['ESPECIE'] });

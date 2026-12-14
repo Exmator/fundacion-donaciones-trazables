@@ -41,4 +41,19 @@ describe('cliente HTTP del admin', () => {
     const urls = (fetchFn.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => `${init.method} ${url}`);
     expect(urls).toEqual(['GET /api/admin/donations?status=RECIBIDA', 'PUT /api/admin/donations/d-1/project']);
   });
+
+  it('usa los endpoints de reparto, desconfirmación y rechazo', async () => {
+    const fetchFn = vi.fn(async () => json({}));
+    const api = createHttpAdminApis(createHttpClient('/api', fetchFn));
+    await api.donations.allocate('d-1', { projectId: 'salarios', amountXlm: '5' });
+    await api.donations.unconfirm('d-1');
+    await api.donations.reject('d-1');
+    const calls = fetchFn.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url, init]) => `${init.method} ${url}`)).toEqual([
+      'POST /api/admin/donations/d-1/allocations',
+      'POST /api/admin/donations/d-1/unconfirm',
+      'POST /api/admin/donations/d-1/reject',
+    ]);
+    expect(JSON.parse(String(calls[0][1].body))).toEqual({ projectId: 'salarios', amountXlm: '5' });
+  });
 });
