@@ -35,3 +35,18 @@ button.secondary:hover:not(:disabled) { background: #dcefc9; border-color: #2e6b
 
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1b5e20; outline-offset: 2px; }
 .nav a:focus-visible { outline-color: #fff; } 
+
+/* Tabla de donaciones (HU-17): una columna por donación con desplazamiento lateral. */
+.donation-filters { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 1rem; }
+.donation-filters label { display: flex; align-items: center; gap: 0.4rem; }
+.donations-table__nav { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.donations-table__scroll { overflow-x: auto; scrollbar-width: auto; scrollbar-color: #2e7d32 #dcefc9; padding-bottom: 0.5rem; }
+.donations-table table { width: max-content; min-width: 100%; overflow: visible; }
+.donations-table th, .donations-table td { overflow-wrap: normal; vertical-align: top; }
+.donations-table th { position: sticky; left: 0; z-index: 1; width: 7.5rem; }
+.donations-table td { width: 16rem; min-width: 16rem; max-width: 16rem; overflow-wrap: break-word; border-left: 1px solid #dce9d3; }
+.donations-table ul { margin: 0; padding-left: 1.1rem; }
+.donations-table button { padding: 0.4rem 0.9rem; }
+.donations-table .allocation-form { display: grid; gap: 0.4rem; }
+.donations-table .allocation-form p { margin: 0.4rem 0 0; }
+.donations-table .allocation-form select, .donations-table .allocation-form input { width: 100%; box-sizing: border-box; padding: 0.4rem; font: inherit; }
