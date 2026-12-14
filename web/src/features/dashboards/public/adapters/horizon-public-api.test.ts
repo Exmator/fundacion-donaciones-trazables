@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createHorizonPublicApi } from './horizon-public-api';
+import { createStaticProjectsSource } from './projects-sources';
 
 const KEY = `G${'F'.repeat(55)}`;
 const config = { foundationPublicKey: KEY, horizonUrl: 'https://h.test', explorerBaseUrl: 'https://e.test', programName: 'Donación monetaria' };
@@ -27,6 +28,19 @@ describe('createHorizonPublicApi', () => {
     expect(page.items.map((t) => t.amountXlm)).toEqual(['75', '20']);
     expect(page.nextCursor).toBe('2');
     expect(page.items[0].explorerUrl).toContain('https://e.test/tx/');
+  });
+
+  it('sin fuente propia muestra los seis proyectos sin montos', async () => {
+    const api = createHorizonPublicApi({ config, fetchFn: respond([]) });
+    const data = await api.getProjects();
+    expect(data.projects).toHaveLength(6);
+    expect(data.unassignedXlm).toBeNull();
+  });
+
+  it('delega los proyectos en la fuente que se le inyecte', async () => {
+    const custom = { projects: [{ id: 'x', name: 'X', description: 'Y', allocatedXlm: '5' }], unassignedXlm: '1' };
+    const api = createHorizonPublicApi({ config, fetchFn: respond([]), projects: createStaticProjectsSource(custom) });
+    expect(await api.getProjects()).toEqual(custom);
   });
 
   it('una cuenta sin fondear (404) da total cero', async () => {
