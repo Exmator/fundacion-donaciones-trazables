@@ -41,6 +41,9 @@ export interface AdminDonationDto {
   valueCop: number | null; // valor en COP (referencial si aún no hay tasa confirmada)
   donor: DonorIdentityDto;
   txHash: string | null; // solo donaciones en dinero
+  programId: string;
+  programName: string;
+  allocations: AllocationDto[]; // lo que falte por repartir es "Sin asignar"
   projectId: string;
   projectName: string;
   status: DonationStatusDto;
