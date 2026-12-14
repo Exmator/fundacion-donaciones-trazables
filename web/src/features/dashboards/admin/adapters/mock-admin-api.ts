@@ -1,8 +1,12 @@
-import type { AdminDonationDto, AssignmentChangeDto } from '../../shared/dto/donation.dto';
+import type { AdminDonationDto, AllocationDto, AssignmentChangeDto } from '../../shared/dto/donation.dto';
 import type { ProjectDto } from '../../shared/dto/project.dto';
 import { donationsOfDonor, groupDonors, normalizeDocumentId } from '../model/group-donors';
-import { canAssignToProject, canMarkReceived, canResendCertificate, filterDonations, validateProjectInput } from '../model/donation-rules';
-import { summarizeByProject } from '../model/summarize-by-project';
+import { stroopsToXlm, xlmToStroops } from '../../shared/format/stroops';
+import {
+  canAssignToProject, canMarkReceived, canReject, canResendCertificate, canUnconfirm,
+  filterDonations, validateAllocation, validateProjectInput,
+} from '../model/donation-rules';
+import { summarizeAllocations, summarizeByProject } from '../model/summarize-by-project';
 import type { AdminApis } from '../ports';
 import { seedDonations, seedProjects } from './mock-admin-seed';
 import { UnauthorizedError } from './http-client';
@@ -74,6 +78,37 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
         if (!canMarkReceived(donation)) throw new Error('Esta donación no se puede marcar como recibida manualmente');
         return replaceDonation({ ...donation, status: 'RECIBIDA', receivedAt: new Date().toISOString(), certificateStatus: 'GENERADO' });
       },
+      async allocate(donationId, { projectId, amountXlm }) {
+        await guard();
+        const donation = findDonation(donationId);
+        const errors = validateAllocation(donation, findProject(projectId), amountXlm);
+        if (errors.length) throw new Error(errors.join('. '));
+        const allocation: AllocationDto = {
+          projectId,
+          projectName: findProject(projectId).name,
+          amountXlm: stroopsToXlm(xlmToStroops(amountXlm)),
+          allocatedBy: MOCK_ADMIN_EMAIL,
+          allocatedAt: new Date().toISOString(),
+        };
+        return replaceDonation({ ...donation, allocations: [...donation.allocations, allocation] });
+      },
+      async unconfirm(donationId) {
+        await guard();
+        const donation = findDonation(donationId);
+        if (!canUnconfirm(donation)) throw new Error('Solo se desconfirman donaciones no monetarias recibidas');
+        return replaceDonation({
+          ...donation,
+          status: 'PENDIENTE',
+          receivedAt: null,
+          certificateStatus: donation.certificateStatus === 'NO_GENERADO' ? 'NO_GENERADO' : 'ANULADO',
+        });
+      },
+      async reject(donationId) {
+        await guard();
+        const donation = findDonation(donationId);
+        if (!canReject(donation)) throw new Error('Solo se rechazan donaciones no monetarias pendientes');
+        return replaceDonation({ ...donation, status: 'RECHAZADA' });
+      },
       async resendCertificate(donationId) {
         await guard();
         const donation = findDonation(donationId);
@@ -121,6 +156,10 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
         const next = { ...findProject(projectId), active };
         projects = projects.map((p) => (p.id === projectId ? next : p));
         return next;
+      },
+      async summarizeAllocations() {
+        await guard();
+        return summarizeAllocations(donations, projects);
       },
       async summarize() {
         await guard();
