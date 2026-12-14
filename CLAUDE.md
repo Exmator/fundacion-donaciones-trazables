@@ -22,6 +22,7 @@ cd web && npm test && npm run typecheck && npm run build
 npm run dev                       # API sin Docker; en otra terminal: cd web && npm run dev
 npm run testnet:account           # crea la cuenta receptora en testnet
 npm run demo:donate               # donación real de punta a punta contra la API
+npm run demo:seed                 # datos ficticios de la demo (base sin donaciones)
 npm run certificate:export        # saca un PDF (en Docker, con OUT=/data/certificado.pdf)
 ```
 

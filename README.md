@@ -38,6 +38,8 @@ Antes de levantarlo define en `.env` `ADMIN_EMAIL` y `ADMIN_PASSWORD` (una contr
 | http://localhost:8080/admin | Tablero privado (ingresa con `ADMIN_EMAIL` y `ADMIN_PASSWORD`) |
 | http://localhost:8025 | Bandeja de correo de prueba (Mailpit) |
 
+Para cargar donantes y donaciones ficticios con pagos reales en testnet (con la base sin donaciones): `npm run demo:seed`.
+
 Respaldo sin navegador, con un pago real en testnet: `npm run demo:donate`.
 
 Para sacar el PDF del último certificado:

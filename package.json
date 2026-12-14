@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "testnet:account": "tsx scripts/create-testnet-account.ts",
     "demo:donate": "tsx scripts/demo-donate.ts",
+    "demo:seed": "tsx --env-file=.env scripts/seed-demo.ts",
     "certificate:export": "tsx scripts/export-certificate.ts"
   },
   "dependencies": {
