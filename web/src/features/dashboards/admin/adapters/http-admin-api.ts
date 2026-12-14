@@ -21,8 +21,6 @@ export function createHttpAdminApis(http: HttpClient): AdminApis {
     donations: {
       list: (query = {}) =>
         http.get(`/admin/donations${toQueryString({ ...query })}`),
-      assignProject: (donationId, projectId) =>
-        http.put(`/admin/donations/${enc(donationId)}/project`, { projectId }),
       markReceived: (donationId) => http.post(`/admin/donations/${enc(donationId)}/received`),
       allocate: (donationId, allocation) =>
         http.post(`/admin/donations/${enc(donationId)}/allocations`, allocation),
@@ -30,7 +28,6 @@ export function createHttpAdminApis(http: HttpClient): AdminApis {
       reject: (donationId) => http.post(`/admin/donations/${enc(donationId)}/reject`),
       resendCertificate: (donationId) =>
         http.post(`/admin/donations/${enc(donationId)}/certificate/resend`),
-      assignmentHistory: (donationId) => http.get(`/admin/donations/${enc(donationId)}/assignments`),
     },
     donors: {
       list: () => http.get('/admin/donors'),

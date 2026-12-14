@@ -33,13 +33,12 @@ describe('cliente HTTP del admin', () => {
     await expect(http.get('/x')).rejects.toBeInstanceOf(HttpError);
   });
 
-  it('usa los endpoints documentados para reasignar y filtrar', async () => {
+  it('filtra donaciones con la query documentada', async () => {
     const fetchFn = vi.fn(async () => json([]));
     const api = createHttpAdminApis(createHttpClient('/api', fetchFn));
-    await api.donations.list({ status: 'RECIBIDA' });
-    await api.donations.assignProject('d-1', 'p-2');
-    const urls = (fetchFn.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => `${init.method} ${url}`);
-    expect(urls).toEqual(['GET /api/admin/donations?status=RECIBIDA', 'PUT /api/admin/donations/d-1/project']);
+    await api.donations.list({ status: 'RECIBIDA', unassigned: true });
+    const [[url]] = fetchFn.mock.calls as unknown as [[string]];
+    expect(url).toBe('/api/admin/donations?status=RECIBIDA&unassigned=true');
   });
 
   it('usa los endpoints de reparto, desconfirmación y rechazo', async () => {

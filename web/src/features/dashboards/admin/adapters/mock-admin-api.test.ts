@@ -20,15 +20,6 @@ describe('mock del administrador', () => {
     await expect(createMockAdminApis().auth.login({ email: 'x@y.co', password: 'no' })).rejects.toThrow();
   });
 
-  it('reasignar registra el cambio y respeta los tipos aceptados', async () => {
-    const api = await signedIn();
-    const moved = await api.donations.assignProject('d-001', 'p-comedor');
-    expect(moved.projectName).toBe('Comedor comunitario');
-    expect(await api.donations.assignmentHistory('d-001')).toHaveLength(1);
-    await expect(api.donations.assignProject('d-004', 'p-dinero')).rejects.toThrow(/no acepta/);
-    await expect(api.donations.assignProject('d-001', 'p-antiguo')).rejects.toThrow();
-  });
-
   it('marcar recibida funciona para especie, no para dinero', async () => {
     const api = await signedIn();
     expect((await api.donations.markReceived('d-004')).status).toBe('RECIBIDA');

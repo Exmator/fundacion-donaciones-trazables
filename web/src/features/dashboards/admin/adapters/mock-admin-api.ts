@@ -1,9 +1,9 @@
-import type { AdminDonationDto, AllocationDto, AssignmentChangeDto } from '../../shared/dto/donation.dto';
+import type { AdminDonationDto, AllocationDto } from '../../shared/dto/donation.dto';
 import type { ProjectDto } from '../../shared/dto/project.dto';
 import { donationsOfDonor, groupDonors, normalizeDocumentId } from '../model/group-donors';
 import { stroopsToXlm, xlmToStroops } from '../../shared/format/stroops';
 import {
-  canAssignToProject, canMarkReceived, canReject, canResendCertificate, canUnconfirm,
+  canMarkReceived, canReject, canResendCertificate, canUnconfirm,
   filterDonations, validateAllocation, validateProjectInput,
 } from '../model/donation-rules';
 import { summarizeAllocations, summarizeByProject } from '../model/summarize-by-project';
@@ -19,7 +19,6 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
   let signedIn = false;
   let projects: ProjectDto[] = seedProjects();
   let donations: AdminDonationDto[] = seedDonations();
-  const history: AssignmentChangeDto[] = [];
 
   const guard = async () => {
     await new Promise<void>((resolve) => setTimeout(resolve, options.latencyMs ?? 0));
@@ -60,17 +59,6 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
       async list(query = {}) {
         await guard();
         return filterDonations(donations, query);
-      },
-      async assignProject(donationId, projectId) {
-        await guard();
-        const donation = findDonation(donationId);
-        const project = findProject(projectId);
-        if (!canAssignToProject(donation.type, project)) {
-          throw new Error('Ese proyecto no acepta este tipo de donación o está desactivado');
-        }
-        if (donation.projectId === projectId) return donation;
-        history.push({ donationId, fromProjectId: donation.projectId, toProjectId: projectId, changedAt: new Date().toISOString(), changedBy: MOCK_ADMIN_EMAIL });
-        return replaceDonation({ ...donation, projectId, projectName: project.name });
       },
       async markReceived(donationId) {
         await guard();
@@ -114,10 +102,6 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
         const donation = findDonation(donationId);
         if (!canResendCertificate(donation)) throw new Error('Aún no hay certificado para reenviar');
         return replaceDonation({ ...donation, certificateStatus: 'ENVIADO' });
-      },
-      async assignmentHistory(donationId) {
-        await guard();
-        return history.filter((h) => h.donationId === donationId);
       },
     },
     donors: {

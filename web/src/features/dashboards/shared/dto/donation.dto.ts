@@ -59,12 +59,3 @@ export interface DonationQueryDto {
   type?: DonationTypeDto;
   unassigned?: boolean; // solo recibidas con saldo sin repartir
 }
-
-/** Registro de cada reasignación de proyecto (HU-24). */
-export interface AssignmentChangeDto {
-  donationId: string;
-  fromProjectId: string | null;
-  toProjectId: string;
-  changedAt: string;
-  changedBy: string;
-}

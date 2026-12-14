@@ -36,7 +36,6 @@ export function useDonations(initialQuery: DonationQueryDto = {}) {
     setQuery,
     busyId,
     actionError,
-    assignProject: (id: string, projectId: string) => run(id, () => donations.assignProject(id, projectId)),
     markReceived: (id: string) => run(id, () => donations.markReceived(id)),
     /** Devuelve true si el reparto se guardó, para que el formulario se limpie. */
     allocate: (id: string, allocation: AllocationInputDto) => run(id, () => donations.allocate(id, allocation)),
