@@ -50,7 +50,7 @@ async function setup() {
   const cookie = String(login.headers['set-cookie']).split(';')[0];
   const call = (method: 'GET' | 'POST' | 'PUT' | 'PATCH', url: string, payload?: object) =>
     app.inject({ method, url: `/api/admin${url}`, headers: { cookie }, payload });
-  return { app, id, call, certificates, mailer };
+  return { app, id, call, donations, certificates, mailer };
 }
 
 const NEW_PROJECT = { name: 'Biblioteca', description: 'Libros para los talleres.', acceptedTypes: ['DINERO'] };
@@ -66,6 +66,17 @@ describe('gestión de proyectos (HU-23)', () => {
     const list = (await call('GET', '/projects')).json();
     expect(list).toHaveLength(7);
     expect(list.at(-1)).toMatchObject({ name: 'Biblioteca infantil', active: false });
+  });
+
+  it('no desactiva un proyecto con dinero asignado y explica por qué', async () => {
+    const { id, call, donations } = await setup();
+    await donations.markReceived(id, 'a'.repeat(64), clock.now().toISOString());
+    await call('POST', `/donations/${id}/allocations`, { projectId: 'salarios', amountXlm: '1' });
+    const response = await call('PATCH', '/projects/salarios/active', { active: false });
+    expect(response.statusCode).toBe(422);
+    expect(response.json().message).toBe('No se puede desactivar un proyecto con dinero asignado');
+    const list: { id: string; active: boolean }[] = (await call('GET', '/projects')).json();
+    expect(list.find((p) => p.id === 'salarios')?.active).toBe(true);
   });
 
   it('rechaza datos incompletos y proyectos inexistentes', async () => {

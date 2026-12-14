@@ -30,8 +30,29 @@ export const publicApi = config
     })
   : createMockPublicApi();
 
+const PROJECT_HAS_MONEY = 'No se puede desactivar un proyecto con dinero asignado';
+
+/** Avisa en una ventana cuando la API se niega a desactivar un proyecto con dinero. */
+function createAdminApis(baseUrl: string) {
+  const apis = createHttpAdminApis(createHttpClient(baseUrl));
+  return {
+    ...apis,
+    projects: {
+      ...apis.projects,
+      async setActive(projectId: string, active: boolean) {
+        try {
+          return await apis.projects.setActive(projectId, active);
+        } catch (error) {
+          // 422 es la única razón por la que la API rechaza desactivar un proyecto existente.
+          if (active || (error as { status?: number }).status !== 422) throw error;
+          window.alert(PROJECT_HAS_MONEY);
+          throw new Error(PROJECT_HAS_MONEY);
+        }
+      },
+    },
+  };
+}
+
 // El tablero privado usa la API; VITE_USE_MOCKS=true trabaja con datos ficticios.
 export const adminApis =
-  env.VITE_USE_MOCKS === 'true'
-    ? createMockAdminApis()
-    : createHttpAdminApis(createHttpClient(env.VITE_API_URL ?? '/api'));
+  env.VITE_USE_MOCKS === 'true' ? createMockAdminApis() : createAdminApis(env.VITE_API_URL ?? '/api');

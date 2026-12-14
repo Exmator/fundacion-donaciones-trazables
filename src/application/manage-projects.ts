@@ -41,7 +41,10 @@ export class ManageProjects {
 
   async setActive(id: string, active: boolean): Promise<ProjectDto> {
     const next = { ...(await this.find(id)), active };
-    await this.projects.update(next);
+    if (active) await this.projects.update(next);
+    else if (!(await this.projects.deactivateIfUnused(id))) {
+      throw new RuleError('No se puede desactivar un proyecto con dinero asignado');
+    }
     return next;
   }
 

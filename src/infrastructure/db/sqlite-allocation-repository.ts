@@ -20,7 +20,9 @@ export class SqliteAllocationRepository implements AllocationRepository {
         .prepare('SELECT amount_xlm FROM allocations WHERE donation_id = ?')
         .all(donationId) as { amount_xlm: string }[];
       const used = previous.reduce((sum, row) => sum + xlmToStroops(row.amount_xlm), 0n);
-      const fits = !!donation && used + xlmToStroops(amountXlm) <= xlmToStroops(donation.amount_xlm);
+      // El proyecto pudo desactivarse después de validar: se revisa aquí otra vez.
+      const project = this.db.prepare('SELECT 1 FROM projects WHERE id = ? AND active = 1').get(projectId);
+      const fits = !!project && !!donation && used + xlmToStroops(amountXlm) <= xlmToStroops(donation.amount_xlm);
       if (fits) {
         this.db
           .prepare(

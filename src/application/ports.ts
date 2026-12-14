@@ -93,4 +93,6 @@ export interface AllocationRepository {
 export interface ProjectRepository {
   insert(project: ProjectDto): Promise<void>;
   update(project: ProjectDto): Promise<void>;
+  /** false si el proyecto ya tiene dinero asignado: no se desactiva. */
+  deactivateIfUnused(id: string): Promise<boolean>;
 }
