@@ -2,16 +2,17 @@ import type { DonationTypeDto } from './donation.dto';
 
 export interface ProjectDto {
   id: string;
+  programId: string; // "Donación monetaria" es el programa; los proyectos son sus destinos
   name: string;
-  description: string;
+  description: string; // descripción pública
   acceptedTypes: DonationTypeDto[];
   active: boolean;
-  isDefault: boolean; // proyecto por defecto del programa público "Donación monetaria"
 }
 
 /** Crear (sin id) o editar (con id) un proyecto. */
 export interface ProjectInputDto {
   id?: string;
+  programId?: string; // si se omite, el backend usa el programa por defecto (en el MVP solo hay uno)
   name: string;
   description: string;
   acceptedTypes: DonationTypeDto[];

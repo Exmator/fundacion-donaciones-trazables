@@ -5,7 +5,7 @@ import { summarizeAllocations } from './summarize-by-project';
 
 describe('summarizeAllocations', () => {
   const project = (id: string, name: string): ProjectDto => ({
-    id, name, description: '', acceptedTypes: ['DINERO'], active: true, isDefault: false,
+    id, name, description: '', acceptedTypes: ['DINERO'], active: true, programId: 'DM',
   });
   const projects = [
     project('salarios', 'Salarios'),

@@ -131,7 +131,7 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
           projects = projects.map((p) => (p.id === next.id ? next : p));
           return next;
         }
-        const created: ProjectDto = { id: `p-${projects.length + 1}`, name: input.name, description: input.description, acceptedTypes: input.acceptedTypes, active: true, isDefault: false };
+        const created: ProjectDto = { id: `p-${projects.length + 1}`, name: input.name, description: input.description, acceptedTypes: input.acceptedTypes, active: true, programId: input.programId ?? 'DM' };
         projects = [...projects, created];
         return created;
       },

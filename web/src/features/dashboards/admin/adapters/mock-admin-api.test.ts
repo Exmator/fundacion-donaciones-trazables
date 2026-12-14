@@ -33,16 +33,16 @@ describe('mock del administrador', () => {
 
   it('reparte una donación recibida y descuenta el saldo', async () => {
     const api = await signedIn();
-    const after = await api.donations.allocate('d-008', { projectId: 'p-dinero', amountXlm: '10' });
+    const after = await api.donations.allocate('d-008', { projectId: 'salarios', amountXlm: '10' });
     expect(after.allocations).toHaveLength(1);
-    await expect(api.donations.allocate('d-008', { projectId: 'p-dinero', amountXlm: '25' })).rejects.toThrow(/supera/);
-    await api.donations.allocate('d-008', { projectId: 'p-dinero', amountXlm: '20' });
+    await expect(api.donations.allocate('d-008', { projectId: 'salarios', amountXlm: '25' })).rejects.toThrow(/supera/);
+    await api.donations.allocate('d-008', { projectId: 'salarios', amountXlm: '20' });
     expect((await api.donations.list({ unassigned: true })).map((d) => d.id)).toEqual(['d-002']);
   });
 
   it('no reparte donaciones pendientes', async () => {
     const api = await signedIn();
-    await expect(api.donations.allocate('d-003', { projectId: 'p-dinero', amountXlm: '5' })).rejects.toThrow(/recibidas/);
+    await expect(api.donations.allocate('d-003', { projectId: 'salarios', amountXlm: '5' })).rejects.toThrow(/recibidas/);
   });
 
   it('desconfirma y rechaza solo donaciones no monetarias', async () => {
@@ -57,6 +57,20 @@ describe('mock del administrador', () => {
     const summary = await (await signedIn()).projects.summarizeAllocations();
     expect(summary.unassigned.count).toBe(2);
     expect(summary.pending.count).toBe(3);
+  });
+
+  it('trae los seis proyectos del programa', async () => {
+    const projects = await (await signedIn()).projects.list();
+    expect(projects.map((p) => p.id)).toEqual([
+      'seguridad-social', 'salarios', 'servicios-arriendo', 'otros-costos', 'servicios-adicionales', 'tangibles',
+    ]);
+    expect(projects.every((p) => p.programId === 'DM' && p.acceptedTypes.join() === 'DINERO')).toBe(true);
+  });
+
+  it('no reparte a un proyecto desactivado', async () => {
+    const api = await signedIn();
+    await api.projects.setActive('salarios', false);
+    await expect(api.donations.allocate('d-008', { projectId: 'salarios', amountXlm: '5' })).rejects.toThrow(/desactivado/);
   });
 
   it('crea y desactiva proyectos', async () => {

@@ -11,15 +11,16 @@ const byId = (id: string) => donations.find((d) => d.id === id)!;
 
 describe('reglas de donaciones', () => {
   it('los alimentos no se pueden asignar a un proyecto solo en dinero', () => {
-    const dinero = projects.find((p) => p.id === 'p-dinero')!;
+    const dinero = projects.find((p) => p.id === 'salarios')!;
     expect(canAssignToProject('ESPECIE', dinero)).toBe(false);
     expect(canAssignToProject('DINERO', dinero)).toBe(true);
   });
 
   it('un proyecto desactivado no recibe asignaciones', () => {
-    const antiguo = projects.find((p) => p.id === 'p-antiguo')!;
-    expect(canAssignToProject('DINERO', antiguo)).toBe(false);
-    expect(assignableProjects(byId('d-001'), projects).map((p) => p.id)).toEqual(['p-dinero', 'p-comedor']);
+    const salarios = projects.find((p) => p.id === 'salarios')!;
+    expect(canAssignToProject('DINERO', { ...salarios, active: false })).toBe(false);
+    expect(assignableProjects(byId('d-001'), projects)).toHaveLength(6);
+    expect(assignableProjects(byId('d-004'), projects)).toEqual([]); // ningún proyecto del MVP recibe especie
   });
 
   it('solo especie, objetos y servicio pendientes se marcan como recibidos a mano', () => {
@@ -58,7 +59,7 @@ describe('reglas de donaciones', () => {
   });
 
   it('valida el monto y el destino de un reparto', () => {
-    const dinero = projects.find((p) => p.id === 'p-dinero')!;
+    const dinero = projects.find((p) => p.id === 'salarios')!;
     expect(validateAllocation(byId('d-002'), dinero, '700.5')).toEqual([]);
     expect(validateAllocation(byId('d-002'), dinero, '700.6')).toEqual(['El monto supera lo que falta por repartir']);
     expect(validateAllocation(byId('d-002'), dinero, '0')).toHaveLength(1);
@@ -68,7 +69,7 @@ describe('reglas de donaciones', () => {
   });
 
   it('un proyecto desactivado no recibe repartos', () => {
-    const antiguo = projects.find((p) => p.id === 'p-antiguo')!;
+    const antiguo = { ...projects[0], active: false };
     expect(validateAllocation(byId('d-002'), antiguo, '10')).toContain(
       'El proyecto está desactivado o no acepta este tipo de donación',
     );

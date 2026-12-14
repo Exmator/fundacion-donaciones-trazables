@@ -44,11 +44,9 @@ export function ProjectsManager({ render }: ProjectsManagerProps) {
                 <strong>{p.name}</strong> {!p.active && '(desactivado)'} — {p.description} —{' '}
                 {p.acceptedTypes.map((t) => DONATION_TYPE_LABEL[t]).join(', ')}
                 <button type="button" onClick={() => edit(p)}>Editar</button>
-                {!p.isDefault && (
-                  <button type="button" onClick={() => void vm.setActive(p.id, !p.active)}>
+                <button type="button" onClick={() => void vm.setActive(p.id, !p.active)}>
                     {p.active ? 'Desactivar' : 'Activar'}
                   </button>
-                )}
               </li>
             ))}
           </ul>

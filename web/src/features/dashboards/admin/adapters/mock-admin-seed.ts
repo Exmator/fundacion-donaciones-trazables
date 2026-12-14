@@ -6,12 +6,22 @@ import type { ProjectDto } from '../../shared/dto/project.dto';
 export const fakeHash = (n: number): string => n.toString(16).padStart(64, '0');
 
 export function seedProjects(): ProjectDto[] {
+  const project = (id: string, name: string, description: string): ProjectDto => ({
+    id,
+    programId: 'DM',
+    name,
+    description,
+    acceptedTypes: ['DINERO'],
+    active: true,
+  });
+  // Los seis destinos iniciales del programa "Donación monetaria".
   return [
-    { id: 'p-dinero', name: 'Donación monetaria', description: 'Programa público del MVP', acceptedTypes: ['DINERO'], active: true, isDefault: true },
-    { id: 'p-comedor', name: 'Comedor comunitario', description: 'Alimentos y apoyo económico', acceptedTypes: ['DINERO', 'ESPECIE'], active: true, isDefault: false },
-    { id: 'p-ropa', name: 'Ropa y juguetes', description: 'Objetos para las familias', acceptedTypes: ['OBJETOS'], active: true, isDefault: false },
-    { id: 'p-voluntariado', name: 'Voluntariado', description: 'Talleres y acompañamiento', acceptedTypes: ['SERVICIO'], active: true, isDefault: false },
-    { id: 'p-antiguo', name: 'Campaña 2025', description: 'Cerrada', acceptedTypes: ['DINERO'], active: false, isDefault: false },
+    project('seguridad-social', 'Seguridad social', 'Aportes a salud, pensión y riesgos laborales de las personas que trabajan en la fundación.'),
+    project('salarios', 'Salarios', 'Pago puntual del equipo que atiende los programas todos los días.'),
+    project('servicios-arriendo', 'Servicios y arriendo', 'Luz, agua, internet y el arriendo del lugar donde funciona la fundación.'),
+    project('otros-costos', 'Otros costos y variables', 'Gastos del día a día que cambian cada mes, como papelería, aseo y mantenimiento.'),
+    project('servicios-adicionales', 'Servicios adicionales (transporte y actividades)', 'Transporte y actividades para las familias, como salidas y talleres.'),
+    project('tangibles', 'Tangibles (propiedad, planta y equipo)', 'Compra de bienes duraderos, como muebles, equipos y adecuaciones.'),
   ];
 }
 
