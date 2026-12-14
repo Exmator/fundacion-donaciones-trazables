@@ -38,9 +38,3 @@ export interface PublicProjectsDto {
   projects: PublicProjectDto[];
   unassignedXlm: string | null; // recibido que falta repartir; null si no se conoce
 }
-
-export interface FundUsageItemDto {
-  id: string;
-  title: string;
-  description: string;
-}

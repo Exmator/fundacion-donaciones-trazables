@@ -1,6 +1,4 @@
 import type { DashboardsConfig } from '../../shared/config';
-import type { FundUsageItemDto } from '../../shared/dto/public.dto';
-import { DEFAULT_FUND_USAGE } from '../content/fund-usage';
 import {
   isIncomingNativePayment,
   summarizePayments,
@@ -8,7 +6,8 @@ import {
   type HorizonPaymentRecord,
   type IncomingPayment,
 } from '../model/payments';
-import type { PublicDashboardApi } from '../ports';
+import type { PublicDashboardApi, PublicProjectsSource } from '../ports';
+import { createStaticProjectsSource } from './projects-sources';
 
 const PAGE_SIZE = 200; // máximo de Horizon
 const MAX_PAGES = 50; // tope de seguridad: 10.000 pagos
@@ -19,14 +18,20 @@ interface HorizonPage {
 
 export interface HorizonPublicApiOptions {
   config: Pick<DashboardsConfig, 'foundationPublicKey' | 'horizonUrl' | 'explorerBaseUrl' | 'programName'>;
-  fundUsage?: FundUsageItemDto[];
+  /** De dónde salen los proyectos y montos repartidos; por defecto, los seis sin montos. */
+  projects?: PublicProjectsSource;
   fetchFn?: typeof fetch;
   now?: () => Date;
 }
 
 /** Lee los pagos recibidos por la cuenta de la fundación directamente de Horizon (testnet). */
 export function createHorizonPublicApi(options: HorizonPublicApiOptions): PublicDashboardApi {
-  const { config, fundUsage = DEFAULT_FUND_USAGE, fetchFn = fetch, now = () => new Date() } = options;
+  const {
+    config,
+    projects = createStaticProjectsSource(),
+    fetchFn = fetch,
+    now = () => new Date(),
+  } = options;
   const key = config.foundationPublicKey;
 
   async function fetchRecords(cursor?: string): Promise<HorizonPaymentRecord[]> {
@@ -86,8 +91,6 @@ export function createHorizonPublicApi(options: HorizonPublicApiOptions): Public
       return { items: items.map((p) => toPublicTransaction(p, config.explorerBaseUrl)), nextCursor: next };
     },
 
-    async getFundUsage() {
-      return fundUsage;
-    },
+    getProjects: () => projects.getProjects(),
   };
 }

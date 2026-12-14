@@ -1,4 +1,5 @@
-import { DEFAULT_FUND_USAGE } from '../content/fund-usage';
+import type { PublicProjectsDto } from '../../shared/dto/public.dto';
+import { STATIC_PUBLIC_PROJECTS } from '../content/fund-usage';
 import { summarizePayments, toPublicTransaction, type IncomingPayment } from '../model/payments';
 import type { PublicDashboardApi } from '../ports';
 
@@ -23,7 +24,22 @@ export const SAMPLE_PAYMENTS: IncomingPayment[] = [
   amount,
 }));
 
-export function createMockPublicApi(payments: IncomingPayment[] = SAMPLE_PAYMENTS): PublicDashboardApi {
+const SAMPLE_AMOUNTS: Record<string, string> = {
+  'seguridad-social': '500',
+  salarios: '150',
+  'servicios-arriendo': '100',
+};
+
+/** Montos repartidos de ejemplo, coherentes con las donaciones del mock del administrador. */
+export const SAMPLE_PROJECTS: PublicProjectsDto = {
+  projects: STATIC_PUBLIC_PROJECTS.projects.map((p) => ({ ...p, allocatedXlm: SAMPLE_AMOUNTS[p.id] ?? '0' })),
+  unassignedXlm: '730.5',
+};
+
+export function createMockPublicApi(
+  payments: IncomingPayment[] = SAMPLE_PAYMENTS,
+  projects: PublicProjectsDto = SAMPLE_PROJECTS,
+): PublicDashboardApi {
   return {
     async getTotalDonated() {
       const summary = summarizePayments(payments);
@@ -43,8 +59,8 @@ export function createMockPublicApi(payments: IncomingPayment[] = SAMPLE_PAYMENT
         nextCursor: end < payments.length ? String(end) : null,
       };
     },
-    async getFundUsage() {
-      return DEFAULT_FUND_USAGE;
+    async getProjects() {
+      return projects;
     },
   };
 }

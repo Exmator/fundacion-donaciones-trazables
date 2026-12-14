@@ -1,5 +1,4 @@
 import type {
-  FundUsageItemDto,
   PublicProjectsDto,
   TotalDonatedDto,
   TransactionPageDto,
@@ -10,7 +9,8 @@ import type {
 export interface PublicDashboardApi {
   getTotalDonated(): Promise<TotalDonatedDto>;
   listTransactions(query?: TransactionQueryDto): Promise<TransactionPageDto>;
-  getFundUsage(): Promise<FundUsageItemDto[]>;
+  /** Proyectos del programa con lo que la fundación declara repartido (HU-12, HU-26). */
+  getProjects(): Promise<PublicProjectsDto>;
 }
 
 /** De dónde salen los proyectos y sus montos repartidos (la cadena no los guarda). */

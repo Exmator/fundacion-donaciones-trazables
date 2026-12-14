@@ -12,6 +12,11 @@ export { useFundUsage } from './public/hooks/useFundUsage';
 export { usePublicTransactions } from './public/hooks/usePublicTransactions';
 export { createHorizonPublicApi } from './public/adapters/horizon-public-api';
 export { createMockPublicApi } from './public/adapters/mock-public-api';
+export {
+  createHttpPublicProjectsSource,
+  createStaticProjectsSource,
+  withFallback,
+} from './public/adapters/projects-sources';
 
 // Tablero privado
 export { AdminDashboard } from './admin/AdminDashboard';
