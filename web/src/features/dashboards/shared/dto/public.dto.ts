@@ -26,6 +26,19 @@ export interface TransactionPageDto {
   nextCursor: string | null;
 }
 
+/** Un proyecto del programa con lo que la fundación declara repartido (HU-12 y HU-26). */
+export interface PublicProjectDto {
+  id: string;
+  name: string;
+  description: string;
+  allocatedXlm: string | null; // null si aún no se conoce el monto
+}
+
+export interface PublicProjectsDto {
+  projects: PublicProjectDto[];
+  unassignedXlm: string | null; // recibido que falta repartir; null si no se conoce
+}
+
 export interface FundUsageItemDto {
   id: string;
   title: string;
