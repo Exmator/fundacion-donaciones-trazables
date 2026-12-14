@@ -49,6 +49,21 @@ docker compose exec -e OUT=/data/certificado.pdf api npm run certificate:export
 docker compose cp api:/data/certificado.pdf .
 ```
 
+## Enlace público para la demo
+
+Con la aplicación levantada, [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) da un enlace gratuito `https://….trycloudflare.com` para abrirla desde otro computador:
+
+```powershell
+docker compose --profile publico up -d                       # enciende el enlace
+docker compose logs tunnel | Select-String trycloudflare     # muestra la dirección
+docker compose --profile publico rm -sf tunnel               # lo apaga
+```
+
+- Solo se publican la web y la API. La bandeja de correo queda en tu computador; el donante descarga su certificado desde la pantalla.
+- El computador debe seguir encendido. Al reiniciar el túnel cambia la dirección.
+- Es un servicio para pruebas, sin garantía de disponibilidad. Usa una contraseña de administrador propia antes de encenderlo y apágalo al terminar.
+- Ingresa a `/admin` antes de compartir el enlace: cinco claves erradas de cualquiera bloquean los ingresos nuevos por un minuto.
+
 ## Guion de la demo (5 minutos)
 
 1. **El problema (30 s):** el donante no sabe en qué termina su aporte.

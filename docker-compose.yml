@@ -40,6 +40,16 @@ services:
       api:
         condition: service_healthy
 
+  # Enlace público para la demo (Cloudflare Quick Tunnel, sin cuenta). Apagado por defecto:
+  # docker compose --profile publico up -d
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["publico"]
+    command: tunnel --no-autoupdate --url http://web:80 # solo la web y /api
+    restart: unless-stopped
+    depends_on:
+      - web
+
   mailpit:
     image: axllent/mailpit:v1.21
     ports:
