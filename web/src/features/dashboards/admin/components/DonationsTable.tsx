@@ -10,7 +10,8 @@ import {
 import { AsyncView } from '../../shared/state/AsyncView';
 import { useDonations } from '../hooks/useDonations';
 import { useProjects } from '../hooks/useProjects';
-import { assignableProjects, canMarkReceived, canResendCertificate } from '../model/donation-rules';
+import { AllocationForm } from './AllocationForm';
+import { DonationActions } from './DonationActions';
 import { DonationFilters } from './DonationFilters';
 
 type DonationsVm = ReturnType<typeof useDonations>;
@@ -25,7 +26,7 @@ function amountLabel(d: AdminDonationDto): string {
   return d.quantity ? `${d.quantity} u.` : '—';
 }
 
-/** HU-17: todas las donaciones con datos completos, filtros y acciones por fila. */
+/** HU-17: todas las donaciones con datos completos, filtros, reparto a proyectos y acciones por fila. */
 export function DonationsTable({ render }: DonationsTableProps) {
   const vm = useDonations();
   const projects = useProjects();
@@ -44,7 +45,7 @@ export function DonationsTable({ render }: DonationsTableProps) {
             <thead>
               <tr>
                 <th>Fecha</th><th>Cuánto</th><th>Qué</th><th>Nombre</th><th>Documento</th>
-                <th>Tipo</th><th>Persona</th><th>Hash</th><th>Proyecto</th>
+                <th>Tipo</th><th>Persona</th><th>Hash</th><th>Programa</th><th>Reparto</th>
                 <th>Estado</th><th>Certificado</th><th>Acciones</th>
               </tr>
             </thead>
@@ -67,34 +68,34 @@ export function DonationsTable({ render }: DonationsTableProps) {
                       '—'
                     )}
                   </td>
+                  <td>{d.programName}</td>
                   <td>
-                    <select
-                      aria-label={`Proyecto de la donación ${d.id}`}
-                      value={d.projectId}
-                      disabled={vm.busyId === d.id}
-                      onChange={(e) => void vm.assignProject(d.id, e.target.value)}
-                    >
-                      {!assignableProjects(d, projectList).some((p) => p.id === d.projectId) && (
-                        <option value={d.projectId}>{d.projectName}</option>
-                      )}
-                      {assignableProjects(d, projectList).map((p) => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
+                    {d.allocations.length === 0 && <span>Sin repartos</span>}
+                    <ul className="allocations">
+                      {d.allocations.map((a) => (
+                        <li key={`${a.projectId}-${a.allocatedAt}`}>
+                          {a.projectName}: {formatXlm(a.amountXlm)}
+                        </li>
                       ))}
-                    </select>
+                    </ul>
+                    <AllocationForm
+                      donation={d}
+                      projects={projectList}
+                      disabled={vm.busyId === d.id}
+                      onAllocate={(allocation) => vm.allocate(d.id, allocation)}
+                    />
                   </td>
                   <td>{DONATION_STATUS_LABEL[d.status]}</td>
                   <td>{CERTIFICATE_STATUS_LABEL[d.certificateStatus]}</td>
                   <td>
-                    {canMarkReceived(d) && (
-                      <button type="button" disabled={vm.busyId === d.id} onClick={() => void vm.markReceived(d.id)}>
-                        Marcar recibida
-                      </button>
-                    )}
-                    {canResendCertificate(d) && (
-                      <button type="button" disabled={vm.busyId === d.id} onClick={() => void vm.resendCertificate(d.id)}>
-                        Reenviar certificado
-                      </button>
-                    )}
+                    <DonationActions
+                      donation={d}
+                      busy={vm.busyId === d.id}
+                      onMarkReceived={() => void vm.markReceived(d.id)}
+                      onUnconfirm={() => void vm.unconfirm(d.id)}
+                      onReject={() => void vm.reject(d.id)}
+                      onResendCertificate={() => void vm.resendCertificate(d.id)}
+                    />
                   </td>
                 </tr>
               ))}
