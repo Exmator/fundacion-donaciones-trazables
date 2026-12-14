@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { AllocateDonation } from '../application/allocate-donation';
 import { ConfirmMoneyDonation } from '../application/confirm-money-donation';
 import { GetPublicProjects } from '../application/get-public-projects';
 import { RegisterDonation } from '../application/register-donation';
 import { RejectDonation } from '../application/reject-donation';
 import { openDatabase } from '../infrastructure/db/database';
 import { SqliteAdminReadModel } from '../infrastructure/db/sqlite-admin-read-model';
+import { SqliteAllocationRepository } from '../infrastructure/db/sqlite-allocation-repository';
+import { SessionAuth } from '../infrastructure/session-auth';
 import { SqliteDonationRepository } from '../infrastructure/db/sqlite-donation-repository';
 import { buildServer } from './server';
 
@@ -27,6 +30,11 @@ function testServer() {
     sendCertificate: { execute: async () => ({ number: 'DC-2026-000001', status: 'ENVIADO' as const }) },
     donations,
     publicProjects: new GetPublicProjects(new SqliteAdminReadModel(db)),
+    admin: {
+      auth: new SessionAuth({}),
+      data: new SqliteAdminReadModel(db),
+      allocate: new AllocateDonation(new SqliteAdminReadModel(db), new SqliteAllocationRepository(db), { now: () => new Date() }),
+    },
     certificates: { findByDonationId: async () => null },
     payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },
   });

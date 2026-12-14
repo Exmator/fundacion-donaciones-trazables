@@ -1,6 +1,8 @@
 // Conecta los tableros (épicas 3 y 4) sin modificarlos.
 import {
   createHorizonPublicApi,
+  createHttpAdminApis,
+  createHttpClient,
   createHttpPublicProjectsSource,
   createMockAdminApis,
   createMockPublicApi,
@@ -28,5 +30,8 @@ export const publicApi = config
     })
   : createMockPublicApi();
 
-// El backend del tablero privado aún no existe: usa datos ficticios.
-export const adminApis = createMockAdminApis();
+// El tablero privado usa la API; VITE_USE_MOCKS=true trabaja con datos ficticios.
+export const adminApis =
+  env.VITE_USE_MOCKS === 'true'
+    ? createMockAdminApis()
+    : createHttpAdminApis(createHttpClient(env.VITE_API_URL ?? '/api'));

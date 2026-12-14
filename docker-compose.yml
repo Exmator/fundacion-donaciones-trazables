@@ -5,6 +5,8 @@ services:
       FOUNDATION_PUBLIC_KEY: ${VITE_FOUNDATION_PUBLIC_KEY:-}
       HORIZON_URL: ${VITE_HORIZON_URL:-https://horizon-testnet.stellar.org}
       DB_PATH: /data/donaclaro.db
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_USER: ${SMTP_USER:-}

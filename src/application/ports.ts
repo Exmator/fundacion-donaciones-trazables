@@ -69,3 +69,23 @@ export interface AdminReadModel {
   listProjects(): Promise<ProjectDto[]>;
   listDonations(): Promise<AdminDonationDto[]>;
 }
+
+export interface AdminAuth {
+  login(email: string, password: string): { token: string; email: string } | 'invalid' | 'locked';
+  /** null si no hay sesión o ya venció. */
+  emailOf(token: string): string | null;
+  logout(token: string): void;
+}
+
+export interface NewAllocation {
+  donationId: string;
+  projectId: string;
+  amountXlm: string;
+  allocatedBy: string;
+  allocatedAt: string;
+}
+
+export interface AllocationRepository {
+  /** false si el monto ya no cabe en lo que falta por repartir. */
+  addIfAvailable(allocation: NewAllocation): Promise<boolean>;
+}

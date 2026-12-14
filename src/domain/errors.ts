@@ -11,3 +11,6 @@ export class NotFoundError extends Error {}
 export class ConflictError extends Error {}
 /** El pago no existe en la cadena o no coincide con la donación. */
 export class PaymentNotVerifiedError extends Error {}
+
+/** La petición es válida pero una regla del negocio no la permite. */
+export class RuleError extends Error {}

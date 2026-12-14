@@ -1,5 +1,6 @@
 // Punto de composición: aquí se crean los adaptadores y se inyectan a los casos de uso.
 import { buildServer } from './api/server';
+import { AllocateDonation } from './application/allocate-donation';
 import { ConfirmMoneyDonation } from './application/confirm-money-donation';
 import { GetPublicProjects } from './application/get-public-projects';
 import { IssueCertificate } from './application/issue-certificate';
@@ -11,11 +12,13 @@ import { CoinbaseRateProvider } from './infrastructure/coinbase-rate';
 import { readConfig } from './infrastructure/config';
 import { openDatabase } from './infrastructure/db/database';
 import { SqliteAdminReadModel } from './infrastructure/db/sqlite-admin-read-model';
+import { SqliteAllocationRepository } from './infrastructure/db/sqlite-allocation-repository';
 import { SqliteCertificateRepository } from './infrastructure/db/sqlite-certificate-repository';
 import { SqliteDonationRepository } from './infrastructure/db/sqlite-donation-repository';
 import { readFoundationSettings } from './infrastructure/foundation-settings';
 import { HorizonGateway } from './infrastructure/horizon-gateway';
 import { PdfCertificateRenderer } from './infrastructure/pdf-certificate-renderer';
+import { SessionAuth } from './infrastructure/session-auth';
 import { SmtpMailer } from './infrastructure/smtp-mailer';
 
 const WATCH_EVERY_MS = 15_000;
@@ -31,6 +34,7 @@ const db = openDatabase(config.dbPath);
 const donations = new SqliteDonationRepository(db);
 const certificates = new SqliteCertificateRepository(db);
 const chain = new HorizonGateway(config.horizonUrl);
+const adminData = new SqliteAdminReadModel(db);
 const issueCertificate = new IssueCertificate(
   donations,
   certificates,
@@ -62,7 +66,12 @@ const app = buildServer(
     reject: new RejectDonation(donations),
     sendCertificate,
     donations,
-    publicProjects: new GetPublicProjects(new SqliteAdminReadModel(db)),
+    publicProjects: new GetPublicProjects(adminData),
+    admin: {
+      auth: new SessionAuth(config.admin),
+      data: adminData,
+      allocate: new AllocateDonation(adminData, new SqliteAllocationRepository(db), clock),
+    },
     certificates,
     payment: {
       destination: config.foundationPublicKey,
@@ -88,6 +97,10 @@ async function watch(): Promise<void> {
     app.log.warn(error, 'No se pudieron entregar certificados pendientes');
   }
   setTimeout(watch, WATCH_EVERY_MS).unref();
+}
+
+if (!config.admin.email || !config.admin.password) {
+  app.log.warn('Sin ADMIN_EMAIL y ADMIN_PASSWORD nadie puede entrar al tablero privado');
 }
 
 await app.listen({ port: config.port, host: '0.0.0.0' });
