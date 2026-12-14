@@ -29,6 +29,24 @@ export interface TypeSummaryDto {
   pending: AmountBucketDto;
 }
 
+/** Lo repartido a un proyecto, en total y por tipo de donación. */
+export interface ProjectTotalsDto {
+  projectId: string;
+  projectName: string;
+  total: AmountBucketDto;
+  byType: { type: DonationTypeDto; total: AmountBucketDto }[];
+}
+
+/**
+ * HU-25 y HU-26: lo repartido por proyecto, lo recibido que falta repartir
+ * y lo pendiente (que aún no se puede repartir).
+ */
+export interface AllocationSummaryDto {
+  projects: ProjectTotalsDto[];
+  unassigned: AmountBucketDto;
+  pending: AmountBucketDto;
+}
+
 /** Totales por proyecto y por tipo, separando pendientes de recibidas (HU-25). */
 export interface ProjectSummaryDto {
   projectId: string;
