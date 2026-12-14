@@ -29,11 +29,13 @@ npm install && npm run testnet:account   # crea la cuenta de la fundación; pega
 docker compose up --build -d
 ```
 
+Antes de levantarlo define en `.env` `ADMIN_EMAIL` y `ADMIN_PASSWORD` (una contraseña propia): sin ellas nadie puede entrar al tablero privado.
+
 | Dirección | Qué es |
 |---|---|
 | http://localhost:8080 | Donar |
 | http://localhost:8080/transparencia | Tablero público |
-| http://localhost:8080/admin | Tablero privado (datos ficticios: `admin@fundacion.test` / `demo1234`) |
+| http://localhost:8080/admin | Tablero privado (ingresa con `ADMIN_EMAIL` y `ADMIN_PASSWORD`) |
 | http://localhost:8025 | Bandeja de correo de prueba (Mailpit) |
 
 Respaldo sin navegador, con un pago real en testnet: `npm run demo:donate`.
@@ -44,6 +46,24 @@ Para sacar el PDF del último certificado:
 docker compose exec -e OUT=/data/certificado.pdf api npm run certificate:export
 docker compose cp api:/data/certificado.pdf .
 ```
+
+## Guion de la demo (5 minutos)
+
+1. **El problema (30 s):** el donante no sabe en qué termina su aporte.
+2. **Donar (1 min 30 s):** en http://localhost:8080 llena los datos y paga con Freighter en Test Net. Muestra el memo y el hash.
+3. **Certificado (30 s):** abre el correo en http://localhost:8025 con el PDF adjunto.
+4. **Administrar (1 min):** en `/admin` ingresa, reparte la donación entre proyectos y muestra los donantes.
+5. **Transparencia (1 min):** en `/transparencia` muestra el total leído de la cadena, cuánto va a cada proyecto, lo que falta por repartir y el enlace al explorador.
+6. **Cierre (30 s):** qué sigue para la fundación.
+
+Deja donaciones repartidas antes de presentar. Un reparto no se puede deshacer.
+
+## Límites del MVP
+
+- El total público sale de la cadena y el reparto lo declara la fundación. Un pago hecho fuera de la aplicación, una base de datos borrada o un cambio de cuenta hacen que las dos cifras no sumen lo mismo.
+- Solo se registran donaciones en dinero (XLM).
+- Todavía no se pide confirmación antes de guardar un reparto.
+- Las sesiones del administrador se pierden al reiniciar la API.
 
 ## Criterios del jurado
 

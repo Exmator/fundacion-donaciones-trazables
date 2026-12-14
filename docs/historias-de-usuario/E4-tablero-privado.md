@@ -6,21 +6,22 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
 
 **Como** administrador, **quiero** iniciar sesión **para** que solo la fundación vea los datos de los donantes.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] El tablero privado exige autenticación.
-  - [ ] Un usuario sin sesión es redirigido al login y no ve datos.
+  - [x] El tablero privado exige autenticación.
+  - [x] Un usuario sin sesión es redirigido al login y no ve datos.
 
 ## HU-17 · Ver todas las donaciones con datos completos
 
 **Como** administrador, **quiero** ver todas las donaciones de todos los tipos **para** llevar el control completo.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
+- Notas: hoy solo se registran donaciones en dinero (HU-03 a HU-05 están fuera del MVP).
 - Criterios de aceptación:
-  - [ ] Se listan donaciones de dinero, especie, objetos y servicio.
-  - [ ] Cada fila muestra: cuánto, qué se donó, nombre, cédula o NIT, tipo de donación y tipo de persona.
-  - [ ] Las donaciones en dinero muestran el hash de su transacción.
-  - [ ] Cada fila muestra también programa, reparto por proyectos (o "Sin asignar"), estado (HU-22) y estado del certificado (HU-21).
+  - [x] Se listan donaciones de dinero, especie, objetos y servicio.
+  - [x] Cada fila muestra: cuánto, qué se donó, nombre, cédula o NIT, tipo de donación y tipo de persona.
+  - [x] Las donaciones en dinero muestran el hash de su transacción.
+  - [x] Cada fila muestra también programa, reparto por proyectos (o "Sin asignar"), estado (HU-22) y estado del certificado (HU-21).
 
 ## HU-18 · Filtrar, buscar y exportar
 
@@ -47,59 +48,62 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
 
 **Como** administrador, **quiero** ver la lista de personas que han donado y cuánto donó cada una **para** conocer a mis donantes.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] Los donantes se agrupan por cédula o NIT.
-  - [ ] Cada fila muestra nombre, tipo de persona (natural/jurídica), total donado y número de donaciones.
-  - [ ] Al abrir un donante se ven sus donaciones individuales.
+  - [x] Los donantes se agrupan por cédula o NIT.
+  - [x] Cada fila muestra nombre, tipo de persona (natural/jurídica), total donado y número de donaciones.
+  - [x] Al abrir un donante se ven sus donaciones individuales.
 
 ## HU-21 · Ver el estado del certificado de cada donación
 
 **Como** administrador, **quiero** saber si cada donación ya generó certificado **para** detectar los que faltan.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] Cada donación muestra el estado del certificado: no generado, generado, enviado o fallido.
-  - [ ] Se puede filtrar por ese estado.
-  - [ ] Desde la fila se puede reenviar el certificado (ver HU-09).
+  - [x] Cada donación muestra el estado del certificado: no generado, generado, enviado o fallido.
+  - [x] Se puede filtrar por ese estado.
+  - [x] Desde la fila se puede reenviar el certificado (ver HU-09).
 - Notas: depende de que HU-07 y HU-08 registren el estado.
 
 ## HU-22 · Estado de la donación: pendiente, recibida o rechazada
 
 **Como** administrador, **quiero** ver y actualizar el estado de cada donación **para** saber qué llegó a la fundación y qué no.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: En curso
+- Notas: falta confirmar y desconfirmar donaciones no monetarias (no se registran aún) y que el administrador pueda rechazar.
 - Criterios de aceptación:
-  - [ ] Toda donación nace como "Pendiente".
-  - [ ] Las donaciones en dinero pasan a "Recibida" automáticamente al confirmarse el pago en Stellar testnet.
+  - [x] Toda donación nace como "Pendiente".
+  - [x] Las donaciones en dinero pasan a "Recibida" automáticamente al confirmarse el pago en Stellar testnet.
   - [ ] Las de especie, objetos y servicio tienen un botón para confirmar la recepción ("Recibida") y otro para desconfirmarla (vuelve a "Pendiente").
   - [ ] Cuando el donante desiste, la donación queda "Rechazada"; el administrador también puede marcarla así.
-  - [ ] Una donación en dinero confirmada en la cadena no se puede desconfirmar ni rechazar.
-  - [ ] Las rechazadas no suman en los totales, no se reparten y no generan certificado.
+  - [x] Una donación en dinero confirmada en la cadena no se puede desconfirmar ni rechazar.
+  - [x] Las rechazadas no suman en los totales, no se reparten y no generan certificado.
   - [ ] Si se desconfirma una donación con certificado emitido, el certificado queda anulado ([pendiente](../PENDIENTES-FUNDACION.md) P-07).
-  - [ ] Se puede filtrar por estado.
+  - [x] Se puede filtrar por estado.
 
 ## HU-23 · Gestionar proyectos
 
 **Como** administrador, **quiero** crear y editar los proyectos de cada programa **para** organizar a dónde va lo que se recibe.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: Hecha
 - Criterios de aceptación:
-  - [ ] Se puede crear, editar y desactivar un proyecto con nombre y descripción pública.
-  - [ ] Cada proyecto pertenece a un programa y define los tipos aceptados: dinero, especie, objetos, servicio o una combinación.
-  - [ ] Vienen precargados, solo en dinero: seguridad social; salarios; servicios y arriendo; otros costos y variables; servicios adicionales (transporte y actividades); tangibles (propiedad, planta y equipo).
-  - [ ] Un proyecto desactivado no recibe nuevos repartos, pero conserva su historial.
+  - [x] Se puede crear, editar y desactivar un proyecto con nombre y descripción pública.
+  - [x] Cada proyecto pertenece a un programa y define los tipos aceptados: dinero, especie, objetos, servicio o una combinación.
+  - [x] Vienen precargados, solo en dinero: seguridad social; salarios; servicios y arriendo; otros costos y variables; servicios adicionales (transporte y actividades); tangibles (propiedad, planta y equipo).
+  - [x] Un proyecto desactivado no recibe nuevos repartos.
+  - [x] Un proyecto con dinero asignado no se puede desactivar, y la pantalla lo explica.
 - Notas: el donante elige el programa; los proyectos los maneja la fundación.
 
 ## HU-24 · Repartir una donación entre proyectos
 
 **Como** administrador, **quiero** repartir cada donación entre uno o varios proyectos con montos **para** decidir en qué se usa el dinero y cuánto.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: En curso
+- Notas: falta la confirmación antes de guardar.
 - Criterios de aceptación:
-  - [ ] Solo se reparten donaciones "Recibidas", entre proyectos activos de su programa.
-  - [ ] La suma repartida no puede superar el valor de la donación; lo que falte queda "Sin asignar".
-  - [ ] Cada reparto guarda proyecto, monto, administrador y fecha.
+  - [x] Solo se reparten donaciones "Recibidas", entre proyectos activos de su programa.
+  - [x] La suma repartida no puede superar el valor de la donación; lo que falte queda "Sin asignar".
+  - [x] Cada reparto guarda proyecto, monto, administrador y fecha.
   - [ ] Antes de guardar se pide confirmación, porque en el MVP un reparto no se modifica (HU-28).
   - [ ] Una donación que no es en dinero (futuro) va completa a un solo proyecto que acepte su tipo.
 
@@ -107,11 +111,12 @@ Deseado por la fundación (no exigido por el programa). Solo para administradore
 
 **Como** administrador, **quiero** ver lo recibido agrupado por proyecto **para** saber cuánto tiene cada uno.
 
-- Prioridad: **Must** · Estado: Pendiente
+- Prioridad: **Must** · Estado: En curso
+- Notas: falta abrir un proyecto; hoy se ve filtrando el listado por proyecto.
 - Criterios de aceptación:
-  - [ ] Se muestra el total repartido a cada proyecto y el total "Sin asignar".
-  - [ ] Se puede filtrar el listado de donaciones por proyecto.
-  - [ ] Las donaciones pendientes se totalizan por programa, porque aún no se pueden repartir.
+  - [x] Se muestra el total repartido a cada proyecto y el total "Sin asignar".
+  - [x] Se puede filtrar el listado de donaciones por proyecto.
+  - [x] Las donaciones pendientes se totalizan por programa, porque aún no se pueden repartir.
   - [ ] Al abrir un proyecto se ve de qué donaciones viene su dinero.
 
 ## HU-27 · Configurar datos de la fundación y firmantes

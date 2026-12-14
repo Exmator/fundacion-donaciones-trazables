@@ -9,7 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Estado actual
 
 - **Hecho (épicas 1 y 2, HU Must):** registro de donaciones, memo, pago en testnet con Freighter, certificado PDF y envío por correo. API en `src/`, página de donación en `web/src/features/donation/`.
-- **Tableros (épicas 3 y 4, de otros integrantes):** `web/src/features/dashboards/`, montados sin modificarlos en `/transparencia` y `/admin`. No existe aún ningún endpoint `/admin/*`, así que `/admin` usa datos ficticios.
+- **Tableros (épicas 3 y 4):** pantallas en `web/src/features/dashboards/` (de otros integrantes), conectadas a la API desde `web/src/dashboards-setup.ts`. El backend de `/admin` y `/public/projects` está en `src/api/`.
+- **Falta:** HU-22 (acciones no monetarias y rechazo por el administrador), HU-24 (confirmar antes de repartir) y HU-25 (abrir un proyecto). El estado de cada HU está en `docs/historias-de-usuario/README.md`.
 
 ## Comandos
 
@@ -44,7 +45,9 @@ Las HU cubren más que el reto (certificados, correo, contabilidad). Priorizar e
 
 **Backend (`src/`):** puertos y adaptadores, `domain/` → `application/` (un caso de uso por acción) → `infrastructure/` y `api/`, compuestos solo en `src/main.ts`. SQLite usa `node:sqlite`; el esquema son migraciones que solo se agregan (`infrastructure/db/database.ts`). Un vigilante cada 15 s confirma pagos desde Horizon y reintenta certificados sin generar o sin enviar. El backend importa los formatos de `web/src/features/dashboards/shared/format` (el Dockerfile copia esa carpeta).
 
-Las rutas `/api/donations` no tienen sesión: el UUID de la donación es la llave y ninguna respuesta incluye datos personales.
+Las rutas `/api/donations` no tienen sesión: el UUID de la donación es la llave y ninguna respuesta incluye datos personales. `/api/public` tampoco. `/api/admin` exige sesión (cookie `HttpOnly`, un administrador definido por `ADMIN_EMAIL` y `ADMIN_PASSWORD`, sesiones en memoria).
+
+El backend reutiliza las reglas puras de los tableros solo a través de `src/domain/admin-rules.ts`. Los repartos no se modifican ni se borran; un proyecto con dinero asignado no se desactiva.
 
 **Tableros (construido):** separados para que el diseño visual no toque la lógica.
 - `shared/dto` y `*/ports.ts`: contratos.
@@ -59,14 +62,9 @@ Dos fuentes de datos distintas: el tablero **público** lee los pagos directamen
 
 **Flujo de una donación:** se crea `PENDIENTE` con un `memoCode` → Freighter firma un `payment` con `Memo.text(memoCode)` → el backend verifica en Horizon destino, monto y memo (no confía en el cliente) → `RECIBIDA` → certificado PDF por correo → el administrador reparte la donación entre proyectos.
 
-## El código va detrás de las decisiones
+## Sobre los tableros
 
-Antes de extender los tableros, revisar "Impacto en el código actual" en `docs/ARQUITECTURA.md`. Donde difieran, mandan las decisiones:
-
-- Falta el estado `RECHAZADA`.
-- El código asigna **un** `projectId` por donación; debe ser `programId` más repartos con montos (lo no repartido es "Sin asignar").
-- "Donación monetaria" es el **programa**; los proyectos son seis (seguridad social, salarios, servicios y arriendo, otros costos, servicios adicionales, tangibles). El código muestra tres usos.
-- El historial de reasignaciones queda fuera del MVP.
+Las decisiones de `docs/ARQUITECTURA.md` (estado `RECHAZADA`, repartos con montos, seis proyectos) ya están en el código. El historial de reasignaciones queda fuera del MVP.
 
 El adaptador de Horizon todavía no lee memos: cuenta todos los pagos en XLM recibidos, lo cual es intencional para el total.
 

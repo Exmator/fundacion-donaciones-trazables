@@ -41,22 +41,22 @@ Estados: Pendiente · En curso · Hecha.
 | HU-08 | Enviar certificado por correo | [E2](E2-certificados.md) | Must | Hecha |
 | HU-09 | Descargar o reenviar certificado | [E2](E2-certificados.md) | Should | Pendiente |
 | HU-10 | Verificar autenticidad del certificado | [E2](E2-certificados.md) | Could | Pendiente |
-| HU-11 | Ver total donado | [E3](E3-tablero-publico.md) | Must | Pendiente |
-| HU-12 | Ver uso previsto del dinero | [E3](E3-tablero-publico.md) | Must | Pendiente |
-| HU-13 | Ver transacciones estilo blockchain | [E3](E3-tablero-publico.md) | Must | Pendiente |
+| HU-11 | Ver total donado | [E3](E3-tablero-publico.md) | Must | Hecha |
+| HU-12 | Ver uso previsto del dinero | [E3](E3-tablero-publico.md) | Must | Hecha |
+| HU-13 | Ver transacciones estilo blockchain | [E3](E3-tablero-publico.md) | Must | Hecha |
 | HU-14 | Actualización en vivo del tablero | [E3](E3-tablero-publico.md) | Should | Pendiente |
 | HU-15 | Diseño extensible a varios programas | [E3](E3-tablero-publico.md) | Could | Pendiente |
-| HU-16 | Acceso restringido del administrador | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-17 | Ver todas las donaciones con datos completos | [E4](E4-tablero-privado.md) | Must | Pendiente |
+| HU-16 | Acceso restringido del administrador | [E4](E4-tablero-privado.md) | Must | Hecha |
+| HU-17 | Ver todas las donaciones con datos completos | [E4](E4-tablero-privado.md) | Must | Hecha |
 | HU-18 | Filtrar, buscar y exportar | [E4](E4-tablero-privado.md) | Should | Pendiente |
 | HU-19 | Reportes de transparencia por periodo | [E4](E4-tablero-privado.md) | Could | Pendiente |
-| HU-20 | Listado de donantes con total donado | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-21 | Ver estado del certificado de cada donación | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-22 | Estado de la donación: pendiente, recibida o rechazada | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-23 | Gestionar proyectos | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-24 | Repartir una donación entre proyectos | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-25 | Segmentar el tablero por proyecto | [E4](E4-tablero-privado.md) | Must | Pendiente |
-| HU-26 | Ver cuánto va a cada proyecto | [E3](E3-tablero-publico.md) | Must | Pendiente |
+| HU-20 | Listado de donantes con total donado | [E4](E4-tablero-privado.md) | Must | Hecha |
+| HU-21 | Ver estado del certificado de cada donación | [E4](E4-tablero-privado.md) | Must | Hecha |
+| HU-22 | Estado de la donación: pendiente, recibida o rechazada | [E4](E4-tablero-privado.md) | Must | En curso |
+| HU-23 | Gestionar proyectos | [E4](E4-tablero-privado.md) | Must | Hecha |
+| HU-24 | Repartir una donación entre proyectos | [E4](E4-tablero-privado.md) | Must | En curso |
+| HU-25 | Segmentar el tablero por proyecto | [E4](E4-tablero-privado.md) | Must | En curso |
+| HU-26 | Ver cuánto va a cada proyecto | [E3](E3-tablero-publico.md) | Must | Hecha |
 | HU-27 | Configurar datos de la fundación y firmantes | [E4](E4-tablero-privado.md) | Should | Pendiente |
 | HU-28 | Reasignar o corregir un reparto | [E4](E4-tablero-privado.md) | Could | Pendiente |
 | HU-29 | Registrar gastos y pasivos | [E5](E5-modulo-financiero.md) | Could | Pendiente |
