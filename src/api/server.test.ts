@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AllocateDonation } from '../application/allocate-donation';
+import { ManageProjects } from '../application/manage-projects';
 import { ConfirmMoneyDonation } from '../application/confirm-money-donation';
 import { GetPublicProjects } from '../application/get-public-projects';
 import { RegisterDonation } from '../application/register-donation';
@@ -9,6 +10,7 @@ import { SqliteAdminReadModel } from '../infrastructure/db/sqlite-admin-read-mod
 import { SqliteAllocationRepository } from '../infrastructure/db/sqlite-allocation-repository';
 import { SessionAuth } from '../infrastructure/session-auth';
 import { SqliteDonationRepository } from '../infrastructure/db/sqlite-donation-repository';
+import { SqliteProjectRepository } from '../infrastructure/db/sqlite-project-repository';
 import { buildServer } from './server';
 
 const DONATION = {
@@ -34,6 +36,8 @@ function testServer() {
       auth: new SessionAuth({}),
       data: new SqliteAdminReadModel(db),
       allocate: new AllocateDonation(new SqliteAdminReadModel(db), new SqliteAllocationRepository(db), { now: () => new Date() }),
+      projects: new ManageProjects(new SqliteAdminReadModel(db), new SqliteProjectRepository(db)),
+      sendCertificate: { execute: async () => ({ number: '', status: 'ENVIADO' as const }) },
     },
     certificates: { findByDonationId: async () => null },
     payment: { destination: `G${'F'.repeat(55)}`, horizonUrl: 'http://horizon', networkPassphrase: 'test' },

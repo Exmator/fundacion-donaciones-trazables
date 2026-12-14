@@ -4,6 +4,7 @@ import { AllocateDonation } from './application/allocate-donation';
 import { ConfirmMoneyDonation } from './application/confirm-money-donation';
 import { GetPublicProjects } from './application/get-public-projects';
 import { IssueCertificate } from './application/issue-certificate';
+import { ManageProjects } from './application/manage-projects';
 import { ReconcilePayments } from './application/reconcile-payments';
 import { RegisterDonation } from './application/register-donation';
 import { RejectDonation } from './application/reject-donation';
@@ -15,6 +16,7 @@ import { SqliteAdminReadModel } from './infrastructure/db/sqlite-admin-read-mode
 import { SqliteAllocationRepository } from './infrastructure/db/sqlite-allocation-repository';
 import { SqliteCertificateRepository } from './infrastructure/db/sqlite-certificate-repository';
 import { SqliteDonationRepository } from './infrastructure/db/sqlite-donation-repository';
+import { SqliteProjectRepository } from './infrastructure/db/sqlite-project-repository';
 import { readFoundationSettings } from './infrastructure/foundation-settings';
 import { HorizonGateway } from './infrastructure/horizon-gateway';
 import { PdfCertificateRenderer } from './infrastructure/pdf-certificate-renderer';
@@ -71,6 +73,8 @@ const app = buildServer(
       auth: new SessionAuth(config.admin),
       data: adminData,
       allocate: new AllocateDonation(adminData, new SqliteAllocationRepository(db), clock),
+      projects: new ManageProjects(adminData, new SqliteProjectRepository(db)),
+      sendCertificate,
     },
     certificates,
     payment: {

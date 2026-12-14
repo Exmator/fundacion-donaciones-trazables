@@ -1,7 +1,9 @@
 // Rutas del tablero privado; el contrato está en docs/TABLEROS-INTEGRACION.md.
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { AllocateDonation } from '../application/allocate-donation';
+import type { ManageProjects } from '../application/manage-projects';
 import type { AdminAuth, AdminReadModel } from '../application/ports';
+import type { SendCertificate } from '../application/send-certificate';
 import {
   donationsOfDonor,
   filterDonations,
@@ -9,14 +11,17 @@ import {
   normalizeDocumentId,
   summarizeAllocations,
   type DonationQueryDto,
+  type ProjectInputDto,
 } from '../domain/admin-rules';
-import { NotFoundError } from '../domain/errors';
+import { ConflictError, NotFoundError } from '../domain/errors';
 import { SESSION_SECONDS } from '../infrastructure/session-auth';
 
 export interface AdminUseCases {
   auth: AdminAuth;
   data: AdminReadModel;
   allocate: AllocateDonation;
+  projects: ManageProjects;
+  sendCertificate: Pick<SendCertificate, 'execute'>;
 }
 
 const COOKIE = 'donaclaro_admin';
@@ -29,7 +34,20 @@ function tokenOf(request: FastifyRequest): string {
   return pairs.find(([name]) => name === COOKIE)?.[1] ?? '';
 }
 
-export function adminRoutes(app: FastifyInstance, { auth, data, allocate }: AdminUseCases): void {
+/** Lee del cuerpo solo los campos esperados y con su tipo. */
+function projectInput(body: unknown, id?: string): ProjectInputDto {
+  const { name, description, acceptedTypes, programId } = (body ?? {}) as Record<string, unknown>;
+  return {
+    id,
+    programId: typeof programId === 'string' ? programId : undefined,
+    name: String(name ?? ''),
+    description: String(description ?? ''),
+    acceptedTypes: (Array.isArray(acceptedTypes) ? acceptedTypes : []) as ProjectInputDto['acceptedTypes'],
+  };
+}
+
+export function adminRoutes(app: FastifyInstance, useCases: AdminUseCases): void {
+  const { auth, data, allocate, projects, sendCertificate } = useCases;
   app.post('/api/admin/login', async (request, reply) => {
     const { email, password } = (request.body ?? {}) as { email?: unknown; password?: unknown };
     const result = auth.login(String(email ?? ''), String(password ?? ''));
@@ -84,5 +102,37 @@ export function adminRoutes(app: FastifyInstance, { auth, data, allocate }: Admi
     secured.get('/api/admin/projects/summary', async () =>
       summarizeAllocations(await data.listDonations(), await data.listProjects()),
     );
+
+    secured.post('/api/admin/projects', async (request) => projects.save(projectInput(request.body)));
+
+    secured.put<{ Params: { id: string } }>('/api/admin/projects/:id', async (request) =>
+      projects.save(projectInput(request.body, request.params.id)),
+    );
+
+    secured.patch<{ Params: { id: string } }>('/api/admin/projects/:id/active', async (request) => {
+      const { active } = (request.body ?? {}) as { active?: unknown };
+      return projects.setActive(request.params.id, active === true);
+    });
+
+    const findDonation = async (id: string) => {
+      const donation = (await data.listDonations()).find((d) => d.id === id);
+      if (!donation) throw new NotFoundError('Donación no encontrada');
+      return donation;
+    };
+
+    secured.post<{ Params: { id: string } }>('/api/admin/donations/:id/certificate/resend', async (request) => {
+      await findDonation(request.params.id);
+      await sendCertificate.execute(request.params.id, { resend: true });
+      return findDonation(request.params.id);
+    });
+
+    // HU-22: confirmar, desconfirmar y rechazar son para especie, objetos y servicio.
+    // En el MVP solo hay dinero, que se confirma en la cadena (ver HU-03 a HU-05).
+    for (const action of ['received', 'unconfirm', 'reject']) {
+      secured.post<{ Params: { id: string } }>(`/api/admin/donations/:id/${action}`, async (request) => {
+        await findDonation(request.params.id);
+        throw new ConflictError('Las donaciones en dinero se confirman en la cadena de bloques');
+      });
+    }
   });
 }

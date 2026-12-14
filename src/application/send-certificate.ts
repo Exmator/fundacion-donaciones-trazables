@@ -15,22 +15,23 @@ export class SendCertificate {
   ) {}
 
   /** Si la confirmación y el vigilante coinciden, comparten el mismo envío. */
-  execute(donationId: string): Promise<Certificate> {
+  /** `resend`: el administrador pide enviarlo de nuevo aunque ya figure como enviado. */
+  execute(donationId: string, { resend = false } = {}): Promise<Certificate> {
     let pending = this.inFlight.get(donationId);
     if (!pending) {
-      pending = this.send(donationId).finally(() => this.inFlight.delete(donationId));
+      pending = this.send(donationId, resend).finally(() => this.inFlight.delete(donationId));
       this.inFlight.set(donationId, pending);
     }
     return pending;
   }
 
-  private async send(donationId: string): Promise<Certificate> {
+  private async send(donationId: string, resend: boolean): Promise<Certificate> {
     const donation = await this.donations.findById(donationId);
     if (!donation) throw new NotFoundError('Donación no encontrada');
     const certificate = await this.certificates.findByDonationId(donationId);
     const pdf = await this.certificates.findPdf(donationId);
     if (!certificate || !pdf) throw new ConflictError('El certificado todavía no se ha generado');
-    if (certificate.status === 'ENVIADO') return certificate;
+    if (certificate.status === 'ENVIADO' && !resend) return certificate;
 
     const result = await this.mailer
       .send(certificateMessage(donation, certificate.number, pdf))

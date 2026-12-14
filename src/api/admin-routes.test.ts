@@ -1,12 +1,14 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { AllocateDonation } from '../application/allocate-donation';
+import { ManageProjects } from '../application/manage-projects';
 import { RegisterDonation } from '../application/register-donation';
 import { RuleError } from '../domain/errors';
 import { openDatabase } from '../infrastructure/db/database';
 import { SqliteAdminReadModel } from '../infrastructure/db/sqlite-admin-read-model';
 import { SqliteAllocationRepository } from '../infrastructure/db/sqlite-allocation-repository';
 import { SqliteDonationRepository } from '../infrastructure/db/sqlite-donation-repository';
+import { SqliteProjectRepository } from '../infrastructure/db/sqlite-project-repository';
 import { SessionAuth } from '../infrastructure/session-auth';
 import { adminRoutes } from './admin-routes';
 
@@ -33,6 +35,8 @@ async function setup(credentials: { email?: string; password?: string } = CREDEN
     auth: new SessionAuth(credentials),
     data,
     allocate: new AllocateDonation(data, new SqliteAllocationRepository(db), clock),
+    projects: new ManageProjects(new SqliteAdminReadModel(db), new SqliteProjectRepository(db)),
+    sendCertificate: { execute: async () => ({ number: '', status: 'ENVIADO' as const }) },
   });
   const login = (password = CREDENTIALS.password) =>
     app.inject({ method: 'POST', url: '/api/admin/login', payload: { email: CREDENTIALS.email, password } });

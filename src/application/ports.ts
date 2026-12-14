@@ -89,3 +89,8 @@ export interface AllocationRepository {
   /** false si el monto ya no cabe en lo que falta por repartir. */
   addIfAvailable(allocation: NewAllocation): Promise<boolean>;
 }
+
+export interface ProjectRepository {
+  insert(project: ProjectDto): Promise<void>;
+  update(project: ProjectDto): Promise<void>;
+}

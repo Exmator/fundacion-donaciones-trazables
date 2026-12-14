@@ -3,6 +3,7 @@ import { xlmToStroops } from './xlm';
 
 export type DonationStatus = 'PENDIENTE' | 'RECIBIDA' | 'RECHAZADA';
 export type PersonType = 'NATURAL' | 'JURIDICA';
+export { DONATION_TYPES } from '../../web/src/features/dashboards/shared/dto/donation.dto';
 
 /** Datos personales: solo viven en la base de datos privada. */
 export interface Donor {
