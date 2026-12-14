@@ -6,7 +6,7 @@ import {
   canMarkReceived, canReject, canResendCertificate, canUnconfirm,
   filterDonations, validateAllocation, validateProjectInput,
 } from '../model/donation-rules';
-import { summarizeAllocations, summarizeByProject } from '../model/summarize-by-project';
+import { summarizeAllocations } from '../model/summarize-by-project';
 import type { AdminApis } from '../ports';
 import { seedDonations, seedProjects } from './mock-admin-seed';
 import { UnauthorizedError } from './http-client';
@@ -144,10 +144,6 @@ export function createMockAdminApis(options: { latencyMs?: number } = {}): Admin
       async summarizeAllocations() {
         await guard();
         return summarizeAllocations(donations, projects);
-      },
-      async summarize() {
-        await guard();
-        return summarizeByProject(donations, projects);
       },
     },
   };

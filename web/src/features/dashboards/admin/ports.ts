@@ -9,7 +9,6 @@ import type {
   AllocationSummaryDto,
   ProjectDto,
   ProjectInputDto,
-  ProjectSummaryDto,
 } from '../shared/dto/project.dto';
 
 // Interfaces pequeñas: cada pantalla depende solo de lo que usa.
@@ -43,7 +42,6 @@ export interface AdminProjectsApi {
   list(): Promise<ProjectDto[]>;
   save(input: ProjectInputDto): Promise<ProjectDto>;
   setActive(projectId: string, active: boolean): Promise<ProjectDto>;
-  summarize(): Promise<ProjectSummaryDto[]>;
   /** HU-25 y HU-26: repartido por proyecto, sin asignar y pendiente. */
   summarizeAllocations(): Promise<AllocationSummaryDto>;
 }

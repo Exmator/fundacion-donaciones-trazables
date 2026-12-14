@@ -3,8 +3,6 @@ import type {
   AllocationSummaryDto,
   AmountBucketDto,
   ProjectDto,
-  ProjectSummaryDto,
-  TypeSummaryDto,
 } from '../../shared/dto/project.dto';
 import { addXlm } from '../../shared/format/stroops';
 import { canAllocate, unassignedXlm, valueCopOfAllocation, valueCopOfXlm } from './allocations';
@@ -62,38 +60,4 @@ export function summarizeAllocations(
     }
   }
   return { projects: totals, unassigned, pending };
-}
-
-/** Totales por proyecto y por tipo, separando pendientes de recibidas (HU-25). Incluye proyectos sin donaciones. */
-export function summarizeByProject(
-  donations: AdminDonationDto[],
-  projects: ProjectDto[],
-): ProjectSummaryDto[] {
-  return projects.map((project) => {
-    let received = emptyBucket();
-    let pending = emptyBucket();
-    const byType = new Map<DonationTypeDto, TypeSummaryDto>();
-
-    for (const d of donations.filter((x) => x.projectId === project.id)) {
-      const isReceived = d.status === 'RECIBIDA';
-      if (isReceived) received = addToBucket(received, d);
-      else pending = addToBucket(pending, d);
-
-      const t = byType.get(d.type) ?? { type: d.type, received: emptyBucket(), pending: emptyBucket() };
-      byType.set(
-        d.type,
-        isReceived
-          ? { ...t, received: addToBucket(t.received, d) }
-          : { ...t, pending: addToBucket(t.pending, d) },
-      );
-    }
-
-    return {
-      projectId: project.id,
-      projectName: project.name,
-      received,
-      pending,
-      byType: DONATION_TYPES.flatMap((type) => byType.get(type) ?? []),
-    };
-  });
 }

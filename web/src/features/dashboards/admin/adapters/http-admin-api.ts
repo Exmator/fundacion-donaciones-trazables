@@ -39,7 +39,6 @@ export function createHttpAdminApis(http: HttpClient): AdminApis {
         input.id ? http.put(`/admin/projects/${enc(input.id)}`, input) : http.post('/admin/projects', input),
       setActive: (projectId, active) =>
         http.patch(`/admin/projects/${enc(projectId)}/active`, { active }),
-      summarize: () => http.get('/admin/projects/summary'),
       summarizeAllocations: () => http.get('/admin/projects/summary'),
     },
   };

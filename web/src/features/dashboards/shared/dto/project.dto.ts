@@ -23,12 +23,6 @@ export interface AmountBucketDto {
   amountXlm: string;
 }
 
-export interface TypeSummaryDto {
-  type: DonationTypeDto;
-  received: AmountBucketDto;
-  pending: AmountBucketDto;
-}
-
 /** Lo repartido a un proyecto, en total y por tipo de donación. */
 export interface ProjectTotalsDto {
   projectId: string;
@@ -45,13 +39,4 @@ export interface AllocationSummaryDto {
   projects: ProjectTotalsDto[];
   unassigned: AmountBucketDto;
   pending: AmountBucketDto;
-}
-
-/** Totales por proyecto y por tipo, separando pendientes de recibidas (HU-25). */
-export interface ProjectSummaryDto {
-  projectId: string;
-  projectName: string;
-  received: AmountBucketDto;
-  pending: AmountBucketDto;
-  byType: TypeSummaryDto[];
 }
