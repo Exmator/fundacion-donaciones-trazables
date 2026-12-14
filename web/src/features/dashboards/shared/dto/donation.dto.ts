@@ -57,6 +57,7 @@ export interface DonationQueryDto {
   certificateStatus?: CertificateStatusDto;
   projectId?: string;
   type?: DonationTypeDto;
+  unassigned?: boolean; // solo recibidas con saldo sin repartir
 }
 
 /** Registro de cada reasignación de proyecto (HU-24). */

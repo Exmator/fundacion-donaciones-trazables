@@ -10,6 +10,11 @@ describe('cliente HTTP del admin', () => {
     expect(toQueryString({})).toBe('');
   });
 
+  it('envía los filtros booleanos solo cuando son verdaderos', () => {
+    expect(toQueryString({ unassigned: true, status: 'RECIBIDA' })).toBe('?unassigned=true&status=RECIBIDA');
+    expect(toQueryString({ unassigned: false })).toBe('');
+  });
+
   it('envía la cookie de sesión y el cuerpo JSON', async () => {
     const fetchFn = vi.fn(async () => json({ email: 'a@b.co' }));
     await createHttpClient('/api', fetchFn).post('/admin/login', { email: 'a@b.co' });

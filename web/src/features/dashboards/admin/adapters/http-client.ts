@@ -15,8 +15,11 @@ export class HttpError extends Error {
   }
 }
 
-export function toQueryString(params: Record<string, string | undefined>): string {
-  const entries = Object.entries(params).filter((e): e is [string, string] => !!e[1]);
+/** Ignora valores vacíos, `undefined` y `false`; `true` se envía como "true". */
+export function toQueryString(params: Record<string, string | boolean | undefined>): string {
+  const entries = Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== false && value !== '')
+    .map(([key, value]) => [key, String(value)] as [string, string]);
   return entries.length ? `?${new URLSearchParams(entries)}` : '';
 }
 
